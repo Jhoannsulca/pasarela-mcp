@@ -103,6 +103,9 @@ public class ApprovalService {
             if (!request.status().equals("PENDIENTE")) {
                 throw new ConflictException("La solicitud ya está " + request.status().toLowerCase());
             }
+            if (approve) {
+                requireEnabled(request.tool());
+            }
             String decision = approve ? "APROBADA" : "RECHAZADA";
             db.sql("""
                     UPDATE gw.approval_request SET status = :status, decided_by = :by, decided_at = now(), comment = :comment
@@ -127,6 +130,7 @@ public class ApprovalService {
         if (request.requestedBy().equals(caller.subject())) {
             throw new ConflictException("No puedes ejecutar tu propia solicitud");
         }
+        requireEnabled(request.tool());
         String reference = null;
         try {
             reference = actions.get(request.tool()).execute(id, request.requestedBy(), request.arguments());
@@ -147,6 +151,13 @@ public class ApprovalService {
             audit.append(new Event(trace, caller, Type.APROBACION_EJECUTADA, request.tool(), status, reference(id), null));
         });
         return find(id).orElseThrow();
+    }
+
+    /** Apagar una herramienta también detiene lo que ya estaba pedido o aprobado. Rechazar sigue permitido. */
+    private void requireEnabled(String tool) {
+        if (!db.sql("SELECT enabled FROM gw.tool WHERE name = :tool").param("tool", tool).query(Boolean.class).single()) {
+            throw new ConflictException("La herramienta está apagada. La solicitud no se puede ejecutar hasta que la administración la encienda");
+        }
     }
 
     private Optional<Request> find(UUID id) {

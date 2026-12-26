@@ -9,6 +9,7 @@ public class GatewayException extends RuntimeException {
         LIMITE_SUPERADO("Alcanzaste el límite de uso. Intenta más tarde"),
         ENTRADA_INVALIDA("Los argumentos no cumplen el contrato"),
         NO_ENCONTRADO("No se encontró un registro con ese código"),
+        SERVICIO_NO_DISPONIBLE("El sistema consultado no responde. Intenta en unos minutos"),
         ERROR_INTERNO("No se pudo completar la consulta. Avisa a TI con el código de traza");
 
         final String message;

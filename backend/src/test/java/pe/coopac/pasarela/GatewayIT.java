@@ -361,6 +361,37 @@ class GatewayIT {
     }
 
     @Test
+    void apagarLaHerramientaDetieneTambienLoPendiente() {
+        String pending = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        String failed = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        itsm.down = true;
+        api("sonia", HttpMethod.POST, "/approvals/" + failed + "/decision", Map.of("approve", true));
+        itsm.down = false;
+        int before = itsm.created.size();
+        String tool = "/tools/servicios_crear_ticket";
+        api("admin", HttpMethod.PUT, tool, Map.of("enabled", false, "maxPerMinute", 5, "maxPerHour", 30));
+        try {
+            var approval = api("sonia", HttpMethod.POST, "/approvals/" + pending + "/decision", Map.of("approve", true));
+            assertThat(approval.getStatusCode().value()).isEqualTo(409);
+            assertThat(approval.getBody().get("detail").asText()).contains("apagada");
+            assertThat(api("sonia", HttpMethod.POST, "/approvals/" + failed + "/retry", null).getStatusCode().value()).isEqualTo(409);
+            assertThat(itsm.created).hasSize(before);
+            assertThat(api("sonia", HttpMethod.POST, "/approvals/" + pending + "/decision", Map.of("approve", false)).getBody().get("status").asText()).isEqualTo("RECHAZADA");
+        } finally {
+            api("admin", HttpMethod.PUT, tool, Map.of("enabled", true, "maxPerMinute", 5, "maxPerHour", 30));
+        }
+        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + failed + "/retry", null).getBody().get("status").asText()).isEqualTo("EJECUTADA");
+    }
+
+    @Test
+    void unSistemaCaidoSeDistingueDeUnaFallaInterna() {
+        // En las pruebas la dirección de la intranet no responde.
+        assertThat(error("tomas", "ti_estado_servicios", Map.of())).startsWith("SERVICIO_NO_DISPONIBLE");
+        assertThat(lastAudit().get("eventType").asText()).isEqualTo("ERROR");
+        assertThat(lastAudit().get("reason").asText()).isEqualTo("SERVICIO_NO_DISPONIBLE:INTRANET_SIN_RESPUESTA");
+    }
+
+    @Test
     void unReintentoTardioNoPisaElResultadoCorrecto() {
         String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
         // Mientras la primera ejecución espera, otra termina bien. Después la primera falla.

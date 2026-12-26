@@ -2,7 +2,8 @@ FROM maven:3.9-eclipse-temurin-21-alpine AS build
 WORKDIR /app
 COPY pom.xml .
 COPY src src
-RUN mvn -q -B package -DskipTests
+# La caché conserva las dependencias entre construcciones.
+RUN --mount=type=cache,id=maven-asistente,target=/root/.m2 mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 RUN adduser -D -H app

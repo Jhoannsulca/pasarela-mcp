@@ -3,7 +3,8 @@ WORKDIR /app
 COPY pom.xml .
 COPY src src
 # Las pruebas necesitan Docker (Testcontainers), así que se ejecutan aparte con "mvn verify".
-RUN mvn -q -B package -DskipTests
+# La caché conserva las dependencias entre construcciones.
+RUN --mount=type=cache,id=maven-backend,target=/root/.m2 mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
 RUN adduser -D -H app

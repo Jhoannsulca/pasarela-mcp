@@ -40,7 +40,8 @@ Un error llega con `isError: true` y este texto: `CODIGO: mensaje (traza <uuid>)
 | `LIMITE_SUPERADO` | Se alcanzó el máximo por minuto u hora | Más tarde |
 | `ENTRADA_INVALIDA` | Los argumentos no cumplen el esquema | Corregir |
 | `NO_ENCONTRADO` | No existe o está fuera del alcance de la persona | No |
-| `ERROR_INTERNO` | Falla propia o de un sistema conectado | Avisar a TI |
+| `SERVICIO_NO_DISPONIBLE` | El sistema consultado no responde | En unos minutos |
+| `ERROR_INTERNO` | Cualquier otra falla | Avisar a TI |
 
 # Riesgo de sobreendeudamiento
 

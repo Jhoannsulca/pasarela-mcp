@@ -144,7 +144,9 @@ class SimulatedModel implements Model {
 
     private static String explain(Observation o) {
         if (o.error() != null) {
-            return "La pasarela rechazó la consulta. " + o.error().replaceFirst("^[A-Z_]+: ", "");
+            // Una falla técnica no es un rechazo: decirlo así confundiría a la persona.
+            boolean failure = o.error().startsWith("SERVICIO_NO_DISPONIBLE") || o.error().startsWith("ERROR_INTERNO");
+            return (failure ? "" : "La pasarela rechazó la consulta. ") + o.error().replaceFirst("^[A-Z_]+: ", "");
         }
         JsonNode r = o.content();
         return switch (o.tool()) {
