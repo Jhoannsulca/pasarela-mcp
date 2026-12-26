@@ -167,24 +167,22 @@ INSERT INTO mock_kb.article (code, title, category, content, updated_on) VALUES
 2. Comprueba que el bloqueo sea por contraseña errada y no por una alerta de seguridad.
 3. Desbloquea la cuenta y pide que cambie la contraseña.
 4. Si se vuelve a bloquear el mismo día, busca equipos con una clave antigua guardada.', '2026-12-01'),
-  ('KB-002', 'Migración del core a SQL Server: preparación', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
-1. Inventaría versión, intercalación, tamaño, trabajos del Agente, servidores vinculados e inicios de sesión.
-2. Confirma con el proveedor qué versión y nivel de compatibilidad admite el sistema.
-3. Ejecuta DBCC CHECKDB en el origen y resuelve los errores antes de seguir.
-4. Haz una copia completa con CHECKSUM y pruébala: restáurala en un ambiente de ensayo.
-5. Mide la duración en el ensayo y acuerda la ventana de corte y el responsable de la decisión final.', '2026-12-01'),
-  ('KB-003', 'Migración del core a SQL Server: ejecución y validación', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
-1. Detén la aplicación y confirma que no queden sesiones con escritura.
-2. Haz la copia final con CHECKSUM y restáurala en el servidor nuevo.
-3. Vincula los usuarios huérfanos con ALTER USER ... WITH LOGIN.
-4. Recrea trabajos, servidores vinculados y permisos. Usa cuentas con privilegio mínimo.
-5. Ejecuta DBCC CHECKDB y actualiza estadísticas.
-6. Compara conteos y saldos de control con el origen. Operaciones firma la conformidad.
-7. Cambia la conexión de la aplicación y prueba los procesos críticos.', '2026-12-01'),
-  ('KB-004', 'Migración del core a SQL Server: reversa', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
-1. Mantén el servidor de origen intacto y en solo lectura hasta cerrar la migración.
-2. Si falla una validación crítica antes de abrir a usuarios, devuelve la conexión al origen.
-3. Una copia hecha en una versión más nueva de SQL Server no se restaura en una anterior. Después de abrir a usuarios, volver atrás exige traspasar los datos nuevos.
+  ('KB-002', 'Actualización de PostgreSQL: preparación', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
+1. Anota la versión actual, el tamaño, las extensiones, los roles y las tareas programadas.
+2. Lee las notas de la versión nueva y confirma que la aplicación y las extensiones la admiten.
+3. Haz una copia con pg_dump y pruébala: restáurala en un ambiente de ensayo.
+4. Ejecuta pg_upgrade --check en el ensayo y resuelve lo que reporte.
+5. Mide la duración y acuerda la ventana de corte y el responsable de la decisión final.', '2026-12-01'),
+  ('KB-003', 'Actualización de PostgreSQL: ejecución y validación', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
+1. Detén la aplicación y confirma en pg_stat_activity que no queden sesiones.
+2. Haz la copia final y guárdala fuera del servidor.
+3. Detén los dos servidores y ejecuta pg_upgrade sin --link, para conservar intactos los datos anteriores.
+4. Inicia la versión nueva, actualiza las extensiones y ejecuta vacuumdb --all --analyze-in-stages.
+5. Compara conteos con el origen y prueba los procesos críticos antes de abrir a usuarios.', '2026-12-01'),
+  ('KB-004', 'Actualización de PostgreSQL: volver atrás', 'BASE_DE_DATOS', 'EJEMPLO GENÉRICO. Reemplázalo por el procedimiento aprobado.
+1. Conserva los datos de la versión anterior hasta cerrar el cambio.
+2. Si falla una validación crítica antes de abrir a usuarios, detén la versión nueva e inicia la anterior.
+3. Después de abrir a usuarios, los datos nuevos solo existen en la versión nueva. Regresar exige traspasarlos.
 4. Registra la causa y programa otra ventana.', '2026-12-01'),
   ('KB-005', 'La VPN se desconecta', 'RED', '1. Prueba con otra red.
 2. Actualiza el cliente VPN.
@@ -200,10 +198,10 @@ INSERT INTO mock_kb.article (code, title, category, content, updated_on) VALUES
   ('KB-008', 'La impresora o ticketera no imprime', 'EQUIPOS', '1. Revisa papel, tapa y cable.
 2. Reinicia la cola de impresión.
 3. Si la luz roja continúa, instala el equipo de respaldo.', '2026-12-01'),
-  ('KB-009', 'Restaurar una copia de seguridad de SQL Server', 'BASE_DE_DATOS', '1. Comprueba el archivo con RESTORE VERIFYONLY ... WITH CHECKSUM.
-2. Restaura con otro nombre para no sobrescribir la base actual.
-3. Aplica la copia diferencial y las de registro, en orden.
-4. Ejecuta DBCC CHECKDB antes de entregarla.', '2026-12-01');
+  ('KB-009', 'Restaurar una copia de seguridad de PostgreSQL', 'BASE_DE_DATOS', '1. Comprueba que el archivo se pueda leer con pg_restore --list.
+2. Crea una base con otro nombre para no sobrescribir la actual.
+3. Restaura con pg_restore --exit-on-error.
+4. Ejecuta ANALYZE y compara conteos antes de entregarla.', '2026-12-01');
 
 GRANT USAGE ON SCHEMA mock_core, mock_bureau TO core_reader;
 GRANT SELECT ON mock_core.v_member, mock_core.v_loan, mock_bureau.v_debt TO core_reader;

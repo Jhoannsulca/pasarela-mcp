@@ -8,7 +8,7 @@ import { explain } from '../pasarela/api';
 import { Conversations, Step } from './conversations';
 
 const CREDIT = ['Evalúa al socio S-0002', '¿Y si S-0001 toma una cuota de 500?', '¿Cuánto debe el socio S-0007?', 'Evalúa al socio S-0004', '¿Qué tickets hay abiertos?'];
-const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo revierto la migración del core?', 'Resume el ticket TK-1005', 'Crea un ticket porque falló el respaldo nocturno', '¿Ya se creó?'];
+const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo vuelvo atrás la actualización de PostgreSQL?', 'Resume el ticket TK-1005', 'Crea un ticket porque falló el respaldo nocturno', '¿Ya se creó?'];
 
 /** Chat de ejemplo. Muestra cómo usaría la pasarela alguien desde la intranet y qué ocurre en cada paso. */
 @Component({

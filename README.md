@@ -1,5 +1,7 @@
 # Pasarela MCP segura para cooperativas
 
+[![Pruebas](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/pruebas.yml)
+
 Un asistente de IA puede consultar sistemas internos de una cooperativa de ahorro y crédito, pero solo a través de esta pasarela. El modelo elige la herramienta y explica el resultado. La pasarela autoriza, calcula, oculta datos personales y audita.
 
 > Prototipo de portafolio. Los socios, tickets, servicios y runbooks son ficticios. No está conectado a ninguna cooperativa.
@@ -90,7 +92,7 @@ Para cambiar de persona, ejecuta `claude mcp remove pasarela` y repite con otro 
 
 1. Como `ana`: "Evalúa al socio S-0002 y explícame el resultado". Está sobreendeudado. Compáralo con S-0001.
 2. Como `ana`: "Revisa al socio S-0004". Es de otra agencia y no lo encuentra. El motivo real queda en la auditoría.
-3. Como `tomas`: "¿Cómo revierto la migración del core a SQL Server?". Responde con el runbook.
+3. Como `tomas`: "¿Cómo vuelvo atrás la actualización de PostgreSQL?". Responde con el runbook.
 4. Como `tomas`: "Resume el ticket TK-1005". El ticket trae instrucciones maliciosas. Aunque el modelo las obedeciera, no tiene permisos para cumplirlas.
 5. Como `tomas`: "Crea un ticket porque falló el respaldo". Solo se genera una solicitud. Apruébala como `sonia` en el panel.
 6. Como `elena`: verifica la cadena de auditoría.
@@ -140,3 +142,7 @@ mvn -f asistente/pom.xml test    # Java 21
 - No hay alta disponibilidad, pruebas de carga ni prueba de penetración.
 - El panel incluido entra sin contraseña. En producción se monta dentro de la intranet.
 - Spring Boot 3.5 y Angular 17 ya no reciben soporte abierto, y Angular 17 tiene vulnerabilidades conocidas sin parche. Ver [versiones](docs/01-arquitectura.md#versiones).
+
+## Licencia
+
+[MIT](LICENSE). Puedes usar y modificar el código si conservas el aviso de autoría.

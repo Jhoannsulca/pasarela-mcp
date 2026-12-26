@@ -38,7 +38,7 @@ class SimulatedModelTest {
             "¿Qué capacidad de pago tiene S-0001?|riesgo_capacidad_pago", "¿Y si S-0001 toma una cuota de 1,500.50?|riesgo_ratio_endeudamiento",
             "Resume el ticket TK-1005|servicios_consultar_ticket", "¿Qué tickets hay abiertos?|servicios_listar_tickets",
             "Crea un ticket porque falló el respaldo nocturno|servicios_crear_ticket", "¿Ya se creó?|servicios_consultar_solicitud",
-            "¿Hay algún servicio caído?|ti_estado_servicios", "¿Cómo revierto la migración del core?|ti_buscar_conocimiento"})
+            "¿Hay algún servicio caído?|ti_estado_servicios", "¿Cómo vuelvo atrás la actualización de PostgreSQL?|ti_buscar_conocimiento"})
     void eligeLaHerramienta(String question, String tool) {
         assertThat(use(question).name()).isEqualTo(tool);
     }
