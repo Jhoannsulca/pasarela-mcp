@@ -387,7 +387,7 @@ class GatewayIT {
 
     @ParameterizedTest
     @CsvSource(delimiter = '|', value = {
-            "¿cómo preparo la migración del core a SQL Server?|KB-002", "volver atrás la migración del core reversa|KB-004",
+            "¿cómo preparo la actualización de PostgreSQL?|KB-002", "¿Cómo vuelvo atrás la actualización de PostgreSQL?|KB-004",
             "mi usuario está bloqueado|KB-001", "me llegó un phishing|KB-006", "se desconecta la vpn|KB-005"})
     void encuentraElRunbook(String query, String expected) {
         assertThat(ok("tomas", "ti_buscar_conocimiento", Map.of("consulta", query)).at("/resultados/0/codigo").asText()).isEqualTo(expected);

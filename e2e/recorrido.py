@@ -52,8 +52,8 @@ async def analyst(client):
 
 async def agent(client):
     print("\nAgente de TI")
-    result = await client.call_tool("ti_buscar_conocimiento", {"consulta": "migración del core a SQL Server"})
-    check("encuentra el runbook de la migración", "KB-002" in json.dumps(result.structured_content), text(result)[:160])
+    result = await client.call_tool("ti_buscar_conocimiento", {"consulta": "preparación de la actualización de PostgreSQL"})
+    check("encuentra el runbook de la actualización", "KB-002" in json.dumps(result.structured_content), text(result)[:160])
     result = await client.call_tool("ti_estado_servicios", {})
     check("consulta el estado de servicios", not result.is_error, text(result)[:160])
     result = await client.call_tool("servicios_consultar_ticket", {"ticket": "TK-1005"})

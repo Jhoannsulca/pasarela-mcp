@@ -85,7 +85,7 @@ Pide al dueño del core vistas con las columnas mínimas y una cuenta que solo p
 - Usa una réplica, para no afectar la operación.
 - Enmascara DNI, cuenta y teléfono dentro de la vista cuando sea posible. La pasarela los vuelve a enmascarar.
 - Define un tiempo máximo de consulta.
-- Si el core usa SQL Server, agrega el controlador JDBC de Microsoft y ajusta las consultas del adaptador.
+- Si el core no usa PostgreSQL, agrega el controlador JDBC de su base de datos y ajusta las consultas del adaptador.
 
 ## Operación
 

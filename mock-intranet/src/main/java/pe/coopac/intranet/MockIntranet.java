@@ -114,7 +114,7 @@ public class MockIntranet implements WebMvcConfigurer {
         List<Service> services() {
             OffsetDateTime now = OffsetDateTime.now().withNano(0);
             return List.of(new Service("Core financiero", "OPERATIVO", "Sin novedades", now.minusDays(12)),
-                    new Service("Base de datos SQL Server", "OPERATIVO", "Última copia correcta", now.minusDays(12)),
+                    new Service("Base de datos", "OPERATIVO", "Última copia correcta", now.minusDays(12)),
                     new Service("Correo", "OPERATIVO", "Sin novedades", now.minusDays(3)),
                     new Service("Enlace agencia Norte", "DEGRADADO", "Pérdida de paquetes en el enlace principal", now.minusHours(2)),
                     new Service("Intranet", "OPERATIVO", "Sin novedades", now.minusDays(1)));
