@@ -1,0 +1,156 @@
+{
+  "name": "riesgo_resumen_deuda",
+  "title": "Resumen de deuda interna y externa",
+  "domain": "RIESGO",
+  "access": "LECTURA",
+  "requiresApproval": false,
+  "description": "Resume la deuda del socio con la cooperativa y con otras entidades. Solo lectura.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "string",
+        "description": "Código del socio, por ejemplo S-0002. Nunca el DNI.",
+        "pattern": "^S-[0-9]{4}$"
+      }
+    },
+    "required": [
+      "socio"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Iniciales"
+          },
+          "dni": {
+            "type": "string",
+            "description": "Últimos 4 dígitos"
+          },
+          "agencia": {
+            "type": "string"
+          },
+          "tipo_credito": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "dni",
+          "agencia",
+          "tipo_credito"
+        ],
+        "additionalProperties": false
+      },
+      "deuda_interna": {
+        "type": "number"
+      },
+      "deuda_externa_directa": {
+        "type": "number"
+      },
+      "deuda_potencial": {
+        "type": "number",
+        "description": "Avales y fianzas, sin convertir"
+      },
+      "deuda_total": {
+        "type": "number",
+        "description": "Directa más potencial convertida"
+      },
+      "entidades": {
+        "type": "integer"
+      },
+      "obligaciones": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "origen": {
+              "type": "string",
+              "enum": [
+                "INTERNA",
+                "EXTERNA"
+              ]
+            },
+            "entidad": {
+              "type": "string"
+            },
+            "titular": {
+              "type": "string",
+              "enum": [
+                "SOCIO",
+                "CONYUGE"
+              ]
+            },
+            "clase": {
+              "type": "string",
+              "enum": [
+                "DIRECTA",
+                "POTENCIAL"
+              ]
+            },
+            "tipo": {
+              "type": "string"
+            },
+            "saldo": {
+              "type": "number"
+            },
+            "cuota_mensual": {
+              "type": "number"
+            },
+            "origen_cuota": {
+              "type": "string",
+              "enum": [
+                "INFORMADA",
+                "ESTIMADA"
+              ]
+            },
+            "cuenta": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Enmascarada"
+            }
+          },
+          "required": [
+            "origen",
+            "entidad",
+            "titular",
+            "clase",
+            "tipo",
+            "saldo",
+            "cuota_mensual",
+            "origen_cuota",
+            "cuenta"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "aviso": {
+        "type": "string",
+        "description": "Límite de uso del resultado"
+      }
+    },
+    "required": [
+      "socio",
+      "deuda_interna",
+      "deuda_externa_directa",
+      "deuda_potencial",
+      "deuda_total",
+      "entidades",
+      "obligaciones",
+      "aviso"
+    ],
+    "additionalProperties": false
+  }
+}

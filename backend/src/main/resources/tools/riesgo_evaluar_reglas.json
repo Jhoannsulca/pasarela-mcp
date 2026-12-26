@@ -1,0 +1,137 @@
+{
+  "name": "riesgo_evaluar_reglas",
+  "title": "Evaluar reglas de sobreendeudamiento",
+  "domain": "RIESGO",
+  "access": "LECTURA",
+  "requiresApproval": false,
+  "description": "Aplica las reglas configuradas por la cooperativa y explica cada resultado. No decide el crédito. Solo lectura.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "string",
+        "description": "Código del socio, por ejemplo S-0002. Nunca el DNI.",
+        "pattern": "^S-[0-9]{4}$"
+      }
+    },
+    "required": [
+      "socio"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Iniciales"
+          },
+          "dni": {
+            "type": "string",
+            "description": "Últimos 4 dígitos"
+          },
+          "agencia": {
+            "type": "string"
+          },
+          "tipo_credito": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "dni",
+          "agencia",
+          "tipo_credito"
+        ],
+        "additionalProperties": false
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "DENTRO_DEL_LIMITE",
+          "ALERTA",
+          "SOBREENDEUDADO"
+        ]
+      },
+      "ratio": {
+        "type": [
+          "number",
+          "null"
+        ]
+      },
+      "reglas": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "codigo": {
+              "type": "string"
+            },
+            "descripcion": {
+              "type": "string"
+            },
+            "valor": {
+              "type": [
+                "number",
+                "null"
+              ]
+            },
+            "umbral": {
+              "type": "number"
+            },
+            "cumple": {
+              "type": "boolean"
+            },
+            "severidad": {
+              "type": "string",
+              "enum": [
+                "LIMITE",
+                "ALERTA"
+              ]
+            },
+            "referencia": {
+              "type": "string",
+              "description": "Norma y artículo"
+            }
+          },
+          "required": [
+            "codigo",
+            "descripcion",
+            "valor",
+            "umbral",
+            "cumple",
+            "severidad",
+            "referencia"
+          ],
+          "additionalProperties": false
+        },
+        "minItems": 1
+      },
+      "decision": {
+        "type": "string",
+        "description": "Siempre PENDIENTE_DEL_ANALISTA",
+        "const": "PENDIENTE_DEL_ANALISTA"
+      },
+      "aviso": {
+        "type": "string",
+        "description": "Límite de uso del resultado"
+      }
+    },
+    "required": [
+      "socio",
+      "estado",
+      "ratio",
+      "reglas",
+      "decision",
+      "aviso"
+    ],
+    "additionalProperties": false
+  }
+}

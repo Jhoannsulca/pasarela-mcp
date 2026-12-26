@@ -1,0 +1,95 @@
+# Demostración con datos ficticios. El perfil "demo" entrega tokens sin contraseña:
+# por eso los puertos solo se publican en 127.0.0.1. Para uso real, ver docs/05.
+name: pasarela-mcp
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: pasarela
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?copia .env.example a .env}
+      POSTGRES_USER: postgres
+      GATEWAY_OWNER_PASSWORD: ${GATEWAY_OWNER_PASSWORD:?}
+      GATEWAY_APP_PASSWORD: ${GATEWAY_APP_PASSWORD:?}
+      CORE_READER_PASSWORD: ${CORE_READER_PASSWORD:?}
+    volumes:
+      - datos:/var/lib/postgresql/data
+      - ./db/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      # Con -h espera al servidor definitivo, no al temporal que ejecuta los scripts de inicio.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "pasarela"]
+      interval: 3s
+      retries: 20
+    networks: [datos]
+
+  mock-intranet: # simula la mesa de servicios
+    build: ./mock-intranet
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      INTRANET_SERVICE_TOKEN: ${INTRANET_SERVICE_TOKEN:?}
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 3s
+      retries: 20
+    networks: [servicios]
+
+  pasarela:
+    build: ./backend
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      SPRING_PROFILES_ACTIVE: demo
+      DB_URL: jdbc:postgresql://postgres:5432/pasarela
+      GATEWAY_OWNER_PASSWORD: ${GATEWAY_OWNER_PASSWORD:?}
+      GATEWAY_APP_PASSWORD: ${GATEWAY_APP_PASSWORD:?}
+      CORE_READER_PASSWORD: ${CORE_READER_PASSWORD:?}
+      INTRANET_URL: http://mock-intranet:8080
+      INTRANET_SERVICE_TOKEN: ${INTRANET_SERVICE_TOKEN:?}
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      mock-intranet: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/actuator/health"]
+      interval: 5s
+      start_period: 40s
+      retries: 12
+    networks: [datos, servicios, publica]
+
+  asistente: # une el chat, la IA simulada y la pasarela
+    build: ./asistente
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    read_only: true
+    tmpfs: [/tmp]
+    environment:
+      PASARELA_URL: http://pasarela:8080
+    depends_on:
+      pasarela: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "nc", "-z", "127.0.0.1", "8080"]
+      interval: 3s
+      retries: 20
+    networks: [publica]
+
+  panel:
+    build: ./panel
+    security_opt: ["no-new-privileges:true"]
+    ports: ["127.0.0.1:4200:8080"]
+    depends_on:
+      pasarela: { condition: service_healthy }
+      asistente: { condition: service_healthy }
+    networks: [publica]
+
+networks:
+  datos: { internal: true }
+  servicios: { internal: true }
+  publica:
+
+volumes:
+  datos:

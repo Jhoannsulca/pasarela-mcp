@@ -1,0 +1,99 @@
+{
+  "name": "servicios_crear_ticket",
+  "title": "Solicitar la creación de un ticket",
+  "domain": "SERVICIOS",
+  "access": "ESCRITURA",
+  "requiresApproval": true,
+  "description": "Prepara un ticket y lo envía a aprobación. No lo crea: otra persona debe aprobarlo en el panel.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "area": {
+        "type": "string",
+        "description": "Área que atiende el ticket. En esta versión solo TI",
+        "enum": [
+          "TI"
+        ],
+        "default": "TI"
+      },
+      "asunto": {
+        "type": "string",
+        "minLength": 5,
+        "maxLength": 120
+      },
+      "descripcion": {
+        "type": "string",
+        "description": "Sin datos personales de socios",
+        "minLength": 10,
+        "maxLength": 1000
+      },
+      "categoria": {
+        "type": "string",
+        "enum": [
+          "ACCESO",
+          "RED",
+          "EQUIPOS",
+          "CORREO",
+          "CORE",
+          "SEGURIDAD",
+          "BASE_DE_DATOS"
+        ]
+      },
+      "prioridad": {
+        "type": "string",
+        "enum": [
+          "BAJA",
+          "MEDIA",
+          "ALTA"
+        ]
+      }
+    },
+    "required": [
+      "asunto",
+      "descripcion",
+      "categoria",
+      "prioridad"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "solicitud_id": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "PENDIENTE",
+          "APROBADA",
+          "RECHAZADA",
+          "EJECUTADA",
+          "FALLIDA",
+          "VENCIDA"
+        ]
+      },
+      "vence": {
+        "type": "string"
+      },
+      "ticket": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código creado, si ya se ejecutó"
+      },
+      "siguiente_paso": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "solicitud_id",
+      "estado",
+      "vence",
+      "ticket",
+      "siguiente_paso"
+    ],
+    "additionalProperties": false
+  }
+}

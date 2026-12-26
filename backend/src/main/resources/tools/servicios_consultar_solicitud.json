@@ -1,0 +1,62 @@
+{
+  "name": "servicios_consultar_solicitud",
+  "title": "Consultar solicitud",
+  "domain": "SERVICIOS",
+  "access": "LECTURA",
+  "requiresApproval": false,
+  "description": "Muestra el estado de una solicitud hecha por la persona conectada.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "solicitud_id": {
+        "type": "string",
+        "format": "uuid",
+        "pattern": "^[0-9a-f-]{36}$"
+      }
+    },
+    "required": [
+      "solicitud_id"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "solicitud_id": {
+        "type": "string"
+      },
+      "estado": {
+        "type": "string",
+        "enum": [
+          "PENDIENTE",
+          "APROBADA",
+          "RECHAZADA",
+          "EJECUTADA",
+          "FALLIDA",
+          "VENCIDA"
+        ]
+      },
+      "vence": {
+        "type": "string"
+      },
+      "ticket": {
+        "type": [
+          "string",
+          "null"
+        ],
+        "description": "Código creado, si ya se ejecutó"
+      },
+      "siguiente_paso": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "solicitud_id",
+      "estado",
+      "vence",
+      "ticket",
+      "siguiente_paso"
+    ],
+    "additionalProperties": false
+  }
+}

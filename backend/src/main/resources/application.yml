@@ -1,0 +1,46 @@
+spring:
+  application.name: pasarela-mcp
+  flyway:
+    url: ${DB_URL}
+    user: gateway_owner
+    password: ${GATEWAY_OWNER_PASSWORD}
+    default-schema: public
+    locations: classpath:db/migration
+  jackson.deserialization.fail-on-unknown-properties: true
+
+pasarela:
+  zone: America/Lima
+  approval-ttl: 24h
+  max-calls-per-minute: 120        # por persona, sumando todas las herramientas
+  public-url: ${PUBLIC_URL:http://localhost:8080}
+  allowed-origins: ${ALLOWED_ORIGINS:http://localhost:4200}
+  identity:                        # emisor del JWT: la intranet o Keycloak. Ver docs/05
+    issuer: ${JWT_ISSUER}
+    audience: ${JWT_AUDIENCE:pasarela-mcp}
+    jwk-set-uri: ${JWT_JWK_SET_URI:}
+    public-key: ${JWT_PUBLIC_KEY:}
+    roles-claim: ${JWT_ROLES_CLAIM:roles}
+    agency-claim: ${JWT_AGENCY_CLAIM:agencia}
+    # role-map: { INTRANET_CREDITOS: ANALISTA_CREDITO }
+  intranet:                        # API de tickets y estado de servicios
+    base-url: ${INTRANET_URL}
+    service-token: ${INTRANET_SERVICE_TOKEN}
+  datasource:                      # cuenta gateway_app
+    jdbc-url: ${DB_URL}
+    username: gateway_app
+    password: ${GATEWAY_APP_PASSWORD}
+    maximum-pool-size: 10
+    pool-name: pasarela
+  core-datasource:                 # cuenta core_reader, solo lectura
+    jdbc-url: ${CORE_DB_URL:${DB_URL}}
+    username: ${CORE_DB_USER:core_reader}
+    password: ${CORE_READER_PASSWORD}
+    maximum-pool-size: 5
+    read-only: true
+    pool-name: core
+
+server:
+  forward-headers-strategy: native
+  error.include-message: never
+
+management.endpoints.web.exposure.include: health

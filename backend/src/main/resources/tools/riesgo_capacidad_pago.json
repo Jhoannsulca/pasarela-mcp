@@ -1,0 +1,103 @@
+{
+  "name": "riesgo_capacidad_pago",
+  "title": "Capacidad de pago",
+  "domain": "RIESGO",
+  "access": "LECTURA",
+  "requiresApproval": false,
+  "description": "Calcula el ingreso neto disponible y lo que queda después de pagar las cuotas. Solo lectura.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "string",
+        "description": "Código del socio, por ejemplo S-0002. Nunca el DNI.",
+        "pattern": "^S-[0-9]{4}$"
+      }
+    },
+    "required": [
+      "socio"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "socio": {
+        "type": "object",
+        "properties": {
+          "codigo": {
+            "type": "string"
+          },
+          "nombre": {
+            "type": "string",
+            "description": "Iniciales"
+          },
+          "dni": {
+            "type": "string",
+            "description": "Últimos 4 dígitos"
+          },
+          "agencia": {
+            "type": "string"
+          },
+          "tipo_credito": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "codigo",
+          "nombre",
+          "dni",
+          "agencia",
+          "tipo_credito"
+        ],
+        "additionalProperties": false
+      },
+      "ingreso_socio": {
+        "type": "number"
+      },
+      "ingreso_conyuge": {
+        "type": "number"
+      },
+      "descuentos_ley": {
+        "type": "number"
+      },
+      "gastos_familiares": {
+        "type": "number"
+      },
+      "costos_negocio": {
+        "type": "number"
+      },
+      "ingreso_neto_disponible": {
+        "type": "number",
+        "description": "No descuenta cuotas"
+      },
+      "cuotas_mensuales": {
+        "type": "number"
+      },
+      "excedente": {
+        "type": "number"
+      },
+      "incluye_conyuge": {
+        "type": "boolean"
+      },
+      "aviso": {
+        "type": "string",
+        "description": "Límite de uso del resultado"
+      }
+    },
+    "required": [
+      "socio",
+      "ingreso_socio",
+      "ingreso_conyuge",
+      "descuentos_ley",
+      "gastos_familiares",
+      "costos_negocio",
+      "ingreso_neto_disponible",
+      "cuotas_mensuales",
+      "excedente",
+      "incluye_conyuge",
+      "aviso"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "name": "ti_buscar_conocimiento",
+  "title": "Buscar en la base de conocimiento",
+  "domain": "TI",
+  "access": "LECTURA",
+  "requiresApproval": false,
+  "description": "Busca runbooks y procedimientos de TI. Si no hay resultados, dilo; no inventes pasos.",
+  "inputSchema": {
+    "type": "object",
+    "properties": {
+      "consulta": {
+        "type": "string",
+        "minLength": 3,
+        "maxLength": 200
+      },
+      "maximo": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 5,
+        "default": 3
+      }
+    },
+    "required": [
+      "consulta"
+    ],
+    "additionalProperties": false
+  },
+  "outputSchema": {
+    "type": "object",
+    "properties": {
+      "resultados": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "properties": {
+            "codigo": {
+              "type": "string"
+            },
+            "titulo": {
+              "type": "string"
+            },
+            "categoria": {
+              "type": "string"
+            },
+            "contenido": {
+              "type": "string"
+            },
+            "actualizado": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "codigo",
+            "titulo",
+            "categoria",
+            "contenido",
+            "actualizado"
+          ],
+          "additionalProperties": false
+        }
+      }
+    },
+    "required": [
+      "resultados"
+    ],
+    "additionalProperties": false
+  }
+}

@@ -1,0 +1,2 @@
+spring.application.name: asistente
+pasarela.url: ${PASARELA_URL:http://localhost:8080}
