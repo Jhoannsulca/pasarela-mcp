@@ -81,7 +81,7 @@ La pasarela es un microservicio más. No comparte base de datos ni código con l
 | Inicio de sesión | La intranet emite un token RS256 exclusivo para la pasarela. Pasar a Keycloak es cambiar configuración. Ver [despliegue](05-despliegue-on-premise.md) |
 | Roles | `role-map` traduce los roles de la intranet a los de la pasarela |
 | Mesa de servicios | `IntranetClient` consume una API REST con una cuenta de servicio. El campo `area` permite atender a toda la cooperativa; la v1 solo habilita `TI` |
-| Panel | Las rutas de `panel/src/app/pasarela` se montan con `loadChildren` en una intranet Angular 17. La intranet entrega la sesión con `PASARELA_IDENTITY` |
+| Panel | Las rutas de `panel/src/app/pasarela` se montan con `loadChildren` en una intranet Angular 17 o posterior. La intranet entrega la sesión con `PASARELA_IDENTITY` |
 | Archivos públicos | Podrían alimentar `KnowledgePort` más adelante |
 
 Un asistente de respuestas predefinidas no puede ser cliente MCP, porque no elige herramientas. Hace falta un cliente con un modelo de lenguaje, como Claude Code en la demostración.
@@ -114,8 +114,16 @@ El servicio no guarda conversaciones: viven en la memoria del navegador.
 
 ## Versiones
 
-Se usa Spring Boot 3.5.16, según el requisito. Es la última versión de la rama 3.5, que [terminó su soporte abierto en junio de 2026](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/). Antes de producción conviene migrar a la rama 4 o contratar soporte extendido.
+| Pieza | Versión | Parches abiertos hasta |
+|---|---|---|
+| Spring Boot | 4.2.1 | [Diciembre de 2027](https://endoflife.date/spring-boot) |
+| Angular | 22 | [Junio de 2028](https://angular.dev/reference/releases) |
 
-Tomcat, Jackson y el controlador de PostgreSQL usan versiones más nuevas que las de Spring Boot 3.5.16, para recibir correcciones de seguridad. Las fallas que no tienen parche en la rama 3.5 están en la [lista de aceptadas](../calidad/seguridad/trivy/aceptadas.yaml), con el motivo.
+Las librerías de Java usan las versiones que trae Spring Boot. Ya no hace falta fijar aparte Tomcat, Jackson ni el controlador de PostgreSQL.
 
-El panel usa Angular 17 para poder montarse en la intranet. Esa versión [ya no recibe soporte](https://angular.dev/reference/releases) y `npm audit` reporta vulnerabilidades altas que solo se corrigen en versiones mayores. Conviene actualizar el panel y la intranet juntos antes de producción.
+### Montar el panel en una intranet con otra versión de Angular
+
+- **La API no cambia.** La pasarela se comunica por HTTP, así que la intranet puede seguir en Java 17 y en su versión de Spring Boot.
+- **El código de `panel/src` compila igual en Angular 17 y en Angular 22.** Una intranet en Angular 17 puede copiar la carpeta `pasarela/`. Por eso los componentes conservan `standalone: true`, que Angular 22 ya da por hecho.
+- **Los parches son de la aplicación que lo contiene.** Si se monta en una intranet con Angular 17, el panel usa ese Angular, sin parches. Conviene actualizar también la intranet antes de producción.
+- **Una alternativa es publicar el panel aparte**, con su propio Angular 22, y enlazarlo desde la intranet. Falta entonces definir cómo recibe la sesión.

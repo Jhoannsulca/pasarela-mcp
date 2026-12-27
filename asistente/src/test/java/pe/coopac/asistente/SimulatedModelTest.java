@@ -14,6 +14,7 @@ import pe.coopac.asistente.Model.Observation;
 import pe.coopac.asistente.Model.Tool;
 import pe.coopac.asistente.Model.Turn;
 import pe.coopac.asistente.Model.UseTool;
+import tools.jackson.databind.json.JsonMapper;
 
 class SimulatedModelTest {
 
@@ -72,5 +73,14 @@ class SimulatedModelTest {
         var error = new Observation("riesgo_evaluar_reglas", Map.of(), null, "NO_ENCONTRADO: No se encontró un registro con ese código (traza x)");
         var decision = model.next(new Turn("", List.of(), "S-0004", ALL, List.of(error)));
         assertThat(((Answer) decision).text()).isEqualTo("La pasarela rechazó la consulta. No se encontró un registro con ese código (traza x)");
+    }
+
+    @Test
+    void muestraElMaximoDeEntidadesSinDecimales() {
+        var result = new JsonMapper().readTree("""
+                {"socio": {"codigo": "S-0002"}, "estado": "ALERTA",
+                 "reglas": [{"codigo": "MAX_ENTIDADES", "valor": 3, "umbral": 4.0000, "cumple": true}]}""");
+        var decision = model.next(new Turn("", List.of(), "S-0002", ALL, List.of(new Observation("riesgo_evaluar_reglas", Map.of(), result, null))));
+        assertThat(((Answer) decision).text()).contains("El máximo es 4 y no lo supera.");
     }
 }

@@ -1,6 +1,5 @@
 package pe.coopac.pasarela.helpdesk;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Comparator;
@@ -16,6 +15,7 @@ import pe.coopac.pasarela.gateway.GatewayException;
 import pe.coopac.pasarela.gateway.GatewayException.Code;
 import pe.coopac.pasarela.gateway.ToolHandler;
 import pe.coopac.pasarela.helpdesk.ItsmPort.NewTicket;
+import tools.jackson.databind.JsonNode;
 
 /** Herramientas de la mesa de servicios. La única escritura es CreateTicket, y pasa por aprobación. */
 @Configuration
@@ -85,14 +85,14 @@ class HelpdeskTools {
 
             @Override
             public String execute(UUID requestId, String requestedBy, JsonNode a) {
-                return itsm.create(requestId, new NewTicket(area(a), requestedBy, a.get("asunto").asText(), a.get("descripcion").asText(),
-                        a.get("categoria").asText(), a.get("prioridad").asText()));
+                return itsm.create(requestId, new NewTicket(area(a), requestedBy, a.get("asunto").asString(), a.get("descripcion").asString(),
+                        a.get("categoria").asString(), a.get("prioridad").asString()));
             }
         };
     }
 
     private static String area(JsonNode arguments) {
-        return arguments.path("area").asText("TI");
+        return arguments.path("area").asString("TI");
     }
 
     private static UUID uuid(String value) {

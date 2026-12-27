@@ -3,8 +3,6 @@ package pe.coopac.asistente;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpServer;
 import java.io.IOException;
 import java.net.InetSocketAddress;
@@ -22,6 +20,8 @@ import pe.coopac.asistente.Model.Observation;
 import pe.coopac.asistente.Model.Tool;
 import pe.coopac.asistente.Model.Turn;
 import pe.coopac.asistente.Model.UseTool;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Prueba el diálogo con Ollama contra un servidor HTTP de mentira. */
 class OllamaModelTest {
@@ -68,9 +68,9 @@ class OllamaModelTest {
     void pideLaHerramientaQueEligeElModelo() {
         reply = "{\"message\":{\"content\":\"\",\"tool_calls\":[{\"function\":{\"name\":\"riesgo_evaluar_reglas\",\"arguments\":{\"socio\":\"S-0002\"}}}]}}";
         assertThat(model.next(turn())).isEqualTo(new UseTool("riesgo_evaluar_reglas", Map.of("socio", "S-0002")));
-        assertThat(received.at("/tools/0/function/name").asText()).isEqualTo("riesgo_evaluar_reglas");
-        assertThat(received.at("/messages/0/content").asText()).contains("Decide el analista.");
-        assertThat(received.get("messages")).extracting(m -> m.get("role").asText()).containsExactly("system", "user", "assistant", "user");
+        assertThat(received.at("/tools/0/function/name").asString()).isEqualTo("riesgo_evaluar_reglas");
+        assertThat(received.at("/messages/0/content").asString()).contains("Decide el analista.");
+        assertThat(received.get("messages")).extracting(m -> m.get("role").asString()).containsExactly("system", "user", "assistant", "user");
     }
 
     @Test
@@ -80,10 +80,10 @@ class OllamaModelTest {
         var decision = model.next(turn(new Observation("riesgo_evaluar_reglas", arguments, json.createObjectNode().put("estado", "ALERTA"), null),
                 new Observation("riesgo_evaluar_reglas", arguments, null, "NO_ENCONTRADO: x")));
         assertThat(decision).isEqualTo(new Answer("Listo."));
-        assertThat(received.at("/messages/4/tool_calls/0/function/arguments/socio").asText()).isEqualTo("S-0002");
-        assertThat(received.at("/messages/5/tool_name").asText()).isEqualTo("riesgo_evaluar_reglas");
-        assertThat(received.at("/messages/5/content").asText()).contains("ALERTA");
-        assertThat(received.at("/messages/7/content").asText()).startsWith("ERROR NO_ENCONTRADO");
+        assertThat(received.at("/messages/4/tool_calls/0/function/arguments/socio").asString()).isEqualTo("S-0002");
+        assertThat(received.at("/messages/5/tool_name").asString()).isEqualTo("riesgo_evaluar_reglas");
+        assertThat(received.at("/messages/5/content").asString()).contains("ALERTA");
+        assertThat(received.at("/messages/7/content").asString()).startsWith("ERROR NO_ENCONTRADO");
     }
 
     @Test

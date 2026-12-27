@@ -1,8 +1,8 @@
 package pe.coopac.asistente;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.List;
 import java.util.Map;
+import tools.jackson.databind.JsonNode;
 
 /**
  * El modelo de lenguaje. En cada turno pide usar una herramienta o da la respuesta final.

@@ -1,7 +1,7 @@
 package pe.coopac.pasarela.gateway;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.function.Function;
+import tools.jackson.databind.JsonNode;
 
 /** Implementación de una herramienta. Recibe argumentos ya validados y a una persona ya autorizada. */
 public interface ToolHandler {
@@ -27,7 +27,7 @@ public interface ToolHandler {
     /** `allAgencies` indica si el permiso alcanza a todas las agencias (ABAC). */
     record ToolCall(Caller caller, boolean allAgencies, JsonNode arguments) {
         public String text(String field) {
-            return arguments.path(field).asText(null);
+            return arguments.path(field).asString(null);
         }
 
         public int integer(String field, int fallback) {

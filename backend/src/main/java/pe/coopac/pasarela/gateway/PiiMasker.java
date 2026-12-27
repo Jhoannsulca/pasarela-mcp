@@ -1,12 +1,12 @@
 package pe.coopac.pasarela.gateway;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /**
  * Oculta datos personales. Los campos conocidos se enmascaran al construir la respuesta; los textos
@@ -56,12 +56,12 @@ public final class PiiMasker {
     /** Revisa todos los textos y claves de un JSON. Con `numbers`, también los números enteros. */
     public static JsonNode json(JsonNode node, boolean numbers) {
         var factory = JsonNodeFactory.instance;
-        if (node.isTextual()) {
-            return factory.textNode(text(node.textValue()));
+        if (node.isString()) {
+            return factory.stringNode(text(node.stringValue()));
         }
         if (numbers && node.isIntegralNumber()) {
-            String masked = text(node.asText());
-            return masked.equals(node.asText()) ? node : factory.textNode(masked);
+            String masked = text(node.asString());
+            return masked.equals(node.asString()) ? node : factory.stringNode(masked);
         }
         if (node.isArray()) {
             var array = factory.arrayNode();

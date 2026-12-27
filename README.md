@@ -144,8 +144,8 @@ El [laboratorio de calidad y seguridad](calidad/README.md) prueba la web con Pla
 
 | Carpeta | Contenido |
 |---|---|
-| `backend` | Pasarela: Java 21, Spring Boot 3.5, SDK de MCP, Flyway |
-| `panel` | Panel y chat en Angular 17, montable en una intranet existente |
+| `backend` | Pasarela: Java 21, Spring Boot 4.2, SDK de MCP, Flyway |
+| `panel` | Panel y chat en Angular 22, montable en una intranet existente |
 | `asistente` | Servicio del chat: cliente MCP en Java 21, con una IA simulada y otra local (Ollama) |
 | `mock-intranet` | API simulada de la mesa de servicios, Java 17 |
 | `db/init` | Cuentas de PostgreSQL con privilegio mínimo |
@@ -174,7 +174,7 @@ Documentos técnicos:
 - Los nombres propios dentro de un texto libre no se detectan.
 - No hay alta disponibilidad ni pruebas de carga. El ataque automático del laboratorio no reemplaza una prueba de penetración.
 - El panel incluido entra sin contraseña. En producción se monta dentro de la intranet.
-- Spring Boot 3.5 y Angular 17 ya no reciben soporte abierto, y Angular 17 tiene vulnerabilidades conocidas sin parche. Ver [versiones](docs/01-arquitectura.md#versiones).
+- Spring Boot 4.2 y Angular 22 reciben parches hasta diciembre de 2027 y junio de 2028. Después hay que volver a migrar. Ver [versiones](docs/01-arquitectura.md#versiones).
 
 ## Licencia
 

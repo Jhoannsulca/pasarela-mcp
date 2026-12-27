@@ -1,6 +1,6 @@
 package pe.coopac.pasarela.gateway;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /** Contrato de una herramienta, leído de resources/tools. No se puede cambiar desde el panel. */
 public record ToolManifest(String name, String title, Domain domain, Access access, boolean requiresApproval,

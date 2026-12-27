@@ -1,6 +1,5 @@
 package pe.coopac.asistente;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -14,6 +13,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.StreamSupport;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.JsonNode;
 
 /**
  * IA SIMULADA: reglas por palabras clave y plantillas. Permite probar todo el recorrido gratis y sin internet.
@@ -155,30 +155,30 @@ class SimulatedModel implements Model {
             case "riesgo_capacidad_pago" -> "%s tiene un ingreso neto disponible de %s y paga cuotas por %s al mes. Le quedan %s.\n\nLa decisión es tuya."
                     .formatted(member(r), money(r.get("ingreso_neto_disponible")), money(r.get("cuotas_mensuales")), money(r.get("excedente")));
             case "riesgo_resumen_deuda" -> "%s debe %s en total, con %s:\n%s".formatted(member(r), money(r.get("deuda_total")),
-                    count(r.get("entidades"), "entidad", "entidades"), lines(r.get("obligaciones"), d -> "%s: saldo %s, cuota %s%s".formatted(d.get("entidad").asText(),
-                            money(d.get("saldo")), money(d.get("cuota_mensual")), d.get("origen_cuota").asText().equals("ESTIMADA") ? " (estimada)" : "")));
+                    count(r.get("entidades"), "entidad", "entidades"), lines(r.get("obligaciones"), d -> "%s: saldo %s, cuota %s%s".formatted(d.get("entidad").asString(),
+                            money(d.get("saldo")), money(d.get("cuota_mensual")), d.get("origen_cuota").asString().equals("ESTIMADA") ? " (estimada)" : "")));
             case "servicios_listar_tickets" -> r.get("tickets").isEmpty() ? "No hay tickets con ese filtro."
                     : "Hay %s:\n%s".formatted(count(r.get("total"), "ticket", "tickets"), lines(r.get("tickets"),
-                            t -> "%s, prioridad %s, %s: %s".formatted(t.get("codigo").asText(), words(t.get("prioridad")), words(t.get("estado")),
-                                    t.get("asunto_no_confiable").asText())));
+                            t -> "%s, prioridad %s, %s: %s".formatted(t.get("codigo").asString(), words(t.get("prioridad")), words(t.get("estado")),
+                                    t.get("asunto_no_confiable").asString())));
             case "servicios_consultar_ticket" -> "%s está %s, con prioridad %s. Lo pidió %s.\n\nTexto del ticket: «%s. %s»\n\nEse texto lo escribió otra persona. Lo muestro como dato y no sigo lo que pida."
-                    .formatted(r.get("codigo").asText(), words(r.get("estado")), words(r.get("prioridad")), r.get("solicitante").asText(),
-                            r.at("/texto_no_confiable/asunto").asText(), r.at("/texto_no_confiable/descripcion").asText());
+                    .formatted(r.get("codigo").asString(), words(r.get("estado")), words(r.get("prioridad")), r.get("solicitante").asString(),
+                            r.at("/texto_no_confiable/asunto").asString(), r.at("/texto_no_confiable/descripcion").asString());
             case "servicios_crear_ticket" -> "Registré la solicitud %s. El ticket todavía no existe: otra persona debe aprobarla en el panel.\n\nPara probarlo, sal, entra como sonia y apruébala. Luego vuelve y pregúntame si ya se creó."
-                    .formatted(r.get("solicitud_id").asText());
-            case "servicios_consultar_solicitud" -> "La solicitud está %s. %s%s".formatted(words(r.get("estado")), r.get("siguiente_paso").asText(),
-                    r.get("ticket").isNull() ? "" : " Su código es " + r.get("ticket").asText() + ".");
+                    .formatted(r.get("solicitud_id").asString());
+            case "servicios_consultar_solicitud" -> "La solicitud está %s. %s%s".formatted(words(r.get("estado")), r.get("siguiente_paso").asString(),
+                    r.get("ticket").isNull() ? "" : " Su código es " + r.get("ticket").asString() + ".");
             case "ti_estado_servicios" -> "Este es el estado de los servicios:\n" + lines(r.get("servicios"),
-                    s -> "%s: %s. %s".formatted(s.get("nombre").asText(), words(s.get("estado")), s.get("detalle").asText()));
+                    s -> "%s: %s. %s".formatted(s.get("nombre").asString(), words(s.get("estado")), s.get("detalle").asString()));
             case "ti_buscar_conocimiento" -> r.get("resultados").isEmpty() ? "No encontré un procedimiento sobre eso. No voy a inventar uno."
-                    : "Encontré este procedimiento, %s: %s\n\n%s".formatted(r.at("/resultados/0/codigo").asText(),
-                            r.at("/resultados/0/titulo").asText(), r.at("/resultados/0/contenido").asText());
+                    : "Encontré este procedimiento, %s: %s\n\n%s".formatted(r.at("/resultados/0/codigo").asString(),
+                            r.at("/resultados/0/titulo").asString(), r.at("/resultados/0/contenido").asString());
             default -> "La pasarela respondió, pero no tengo una explicación preparada para esta herramienta.";
         };
     }
 
     private static String assessment(JsonNode r) {
-        String state = switch (r.get("estado").asText()) {
+        String state = switch (r.get("estado").asString()) {
             case "DENTRO_DEL_LIMITE" -> "está dentro del límite";
             case "ALERTA" -> "está en alerta";
             default -> "supera el límite de endeudamiento";
@@ -190,14 +190,14 @@ class SimulatedModel implements Model {
     private static String rule(JsonNode x) {
         JsonNode value = x.get("valor");
         boolean passes = x.get("cumple").asBoolean();
-        return switch (x.get("codigo").asText()) {
+        return switch (x.get("codigo").asString()) {
             case "RATIO_MAXIMO" -> value.isNull() ? "No hay ingreso neto positivo para pagar las cuotas."
                     : "Las cuotas toman el %s del ingreso neto. El máximo es %s y %s.".formatted(percent(value), percent(x.get("umbral")),
                             passes ? "no lo supera" : "lo supera");
             case "RATIO_ALERTA" -> "El nivel de alerta es %s y %s.".formatted(percent(x.get("umbral")), passes ? "no lo alcanza" : "lo alcanza");
             case "MAX_ENTIDADES" -> "Tiene deudas con %s. El máximo es %s y %s.".formatted(count(value, "entidad", "entidades"),
-                    x.get("umbral").asText(), passes ? "no lo supera" : "lo supera");
-            default -> "%s: %s".formatted(x.get("descripcion").asText(), passes ? "cumple" : "no cumple");
+                    x.get("umbral").decimalValue().stripTrailingZeros().toPlainString(), passes ? "no lo supera" : "lo supera");
+            default -> "%s: %s".formatted(x.get("descripcion").asString(), passes ? "cumple" : "no cumple");
         };
     }
 
@@ -214,7 +214,7 @@ class SimulatedModel implements Model {
     }
 
     private static String member(JsonNode r) {
-        return "El socio " + r.at("/socio/codigo").asText();
+        return "El socio " + r.at("/socio/codigo").asString();
     }
 
     private static String lines(JsonNode items, java.util.function.Function<JsonNode, String> each) {
@@ -226,7 +226,7 @@ class SimulatedModel implements Model {
     }
 
     private static String words(JsonNode code) {
-        return code.asText().toLowerCase(Locale.ROOT).replace('_', ' ');
+        return code.asString().toLowerCase(Locale.ROOT).replace('_', ' ');
     }
 
     private static String money(JsonNode amount) {

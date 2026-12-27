@@ -1,8 +1,5 @@
 package pe.coopac.asistente;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.List;
@@ -16,6 +13,9 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.ArrayNode;
 
 /**
  * IA REAL en la propia computadora, con Ollama. Recibe la conversación, la lista de herramientas y los resultados
@@ -72,7 +72,7 @@ class OllamaModel implements Model {
         try {
             JsonNode installed = http.get().uri("/api/tags").retrieve().body(JsonNode.class).path("models");
             for (JsonNode m : installed) {
-                String name = m.path("name").asText();
+                String name = m.path("name").asString();
                 if (name.equals(model) || name.equals(model + ":latest")) {
                     return new Status(model, true, null);
                 }
@@ -90,9 +90,9 @@ class OllamaModel implements Model {
         JsonNode call = message.path("tool_calls").path(0).path("function");
         if (call.hasNonNull("name")) {
             JsonNode arguments = call.path("arguments");
-            return new UseTool(call.get("name").asText(), arguments.isObject() ? json.convertValue(arguments, Map.class) : Map.of());
+            return new UseTool(call.get("name").asString(), arguments.isObject() ? json.convertValue(arguments, Map.class) : Map.of());
         }
-        String text = message.path("content").asText("").strip();
+        String text = message.path("content").asString("").strip();
         return new Answer(text.isEmpty() ? "El modelo no dio una respuesta. Prueba a escribir la pregunta de otra forma." : text);
     }
 

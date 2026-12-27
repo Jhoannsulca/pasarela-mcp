@@ -1,8 +1,5 @@
 package pe.coopac.pasarela.gateway;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -15,6 +12,9 @@ import pe.coopac.pasarela.audit.AuditLog.Event;
 import pe.coopac.pasarela.audit.AuditLog.Type;
 import pe.coopac.pasarela.gateway.GatewayException.Code;
 import pe.coopac.pasarela.gateway.ToolHandler.ToolCall;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 /** Cadena de control por la que pasa toda llamada. El orden está explicado en docs/01-arquitectura.md. */
 @Service

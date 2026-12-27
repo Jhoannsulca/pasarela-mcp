@@ -1,10 +1,9 @@
 package pe.coopac.asistente;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.modelcontextprotocol.client.McpClient;
 import io.modelcontextprotocol.client.McpSyncClient;
 import io.modelcontextprotocol.client.transport.HttpClientStreamableHttpTransport;
-import io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapper;
+import io.modelcontextprotocol.json.jackson3.JacksonMcpJsonMapper;
 import io.modelcontextprotocol.spec.McpSchema;
 import java.net.http.HttpRequest;
 import java.time.Duration;
@@ -13,15 +12,16 @@ import java.util.stream.Collectors;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Component;
+import tools.jackson.databind.json.JsonMapper;
 
 /** Cliente MCP. Abre una conexión por pregunta, con el token de la persona que escribe. */
 @Component
 class GatewayClient {
 
     private final String url;
-    private final ObjectMapper json;
+    private final JsonMapper json;
 
-    GatewayClient(@Value("${pasarela.url}") String url, ObjectMapper json) {
+    GatewayClient(@Value("${pasarela.url}") String url, JsonMapper json) {
         this.url = url;
         this.json = json;
     }
@@ -41,7 +41,7 @@ class GatewayClient {
         return new Session(client, json);
     }
 
-    record Session(McpSyncClient client, ObjectMapper json) implements AutoCloseable {
+    record Session(McpSyncClient client, JsonMapper json) implements AutoCloseable {
 
         String instructions() {
             return client.getServerInstructions() == null ? "" : client.getServerInstructions();
