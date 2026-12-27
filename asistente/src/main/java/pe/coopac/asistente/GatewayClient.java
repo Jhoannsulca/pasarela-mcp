@@ -43,6 +43,10 @@ class GatewayClient {
 
     record Session(McpSyncClient client, ObjectMapper json) implements AutoCloseable {
 
+        String instructions() {
+            return client.getServerInstructions() == null ? "" : client.getServerInstructions();
+        }
+
         /** Solo las que el rol de la persona permite: la pasarela filtra la lista. */
         List<Model.Tool> tools() {
             return client.listTools().tools().stream()
@@ -54,9 +58,9 @@ class GatewayClient {
             if (Boolean.TRUE.equals(result.isError())) {
                 String error = result.content().stream().filter(McpSchema.TextContent.class::isInstance)
                         .map(c -> ((McpSchema.TextContent) c).text()).collect(Collectors.joining(" "));
-                return new Model.Observation(use.name(), null, error);
+                return new Model.Observation(use.name(), use.arguments(), null, error);
             }
-            return new Model.Observation(use.name(), json.valueToTree(result.structuredContent()), null);
+            return new Model.Observation(use.name(), use.arguments(), json.valueToTree(result.structuredContent()), null);
         }
 
         @Override

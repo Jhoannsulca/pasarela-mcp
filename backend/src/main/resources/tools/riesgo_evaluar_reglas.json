@@ -4,7 +4,7 @@
   "domain": "RIESGO",
   "access": "LECTURA",
   "requiresApproval": false,
-  "description": "Aplica las reglas configuradas por la cooperativa y explica cada resultado. No decide el crédito. Solo lectura.",
+  "description": "Evalúa si un socio está sobreendeudado: aplica las reglas de la cooperativa y explica cada resultado. Úsala cuando pidan evaluar o revisar a un socio. No decide el crédito. Solo lectura.",
   "inputSchema": {
     "type": "object",
     "properties": {

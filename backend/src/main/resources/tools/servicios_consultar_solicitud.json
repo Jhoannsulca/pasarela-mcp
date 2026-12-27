@@ -4,7 +4,7 @@
   "domain": "SERVICIOS",
   "access": "LECTURA",
   "requiresApproval": false,
-  "description": "Muestra el estado de una solicitud hecha por la persona conectada.",
+  "description": "Muestra si una solicitud ya fue aprobada y si su ticket se creó. Requiere el código que entregó servicios_crear_ticket; sin ese código no la uses.",
   "inputSchema": {
     "type": "object",
     "properties": {

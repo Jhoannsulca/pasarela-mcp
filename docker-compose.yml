@@ -69,6 +69,10 @@ services:
     tmpfs: [/tmp]
     environment:
       PASARELA_URL: http://pasarela:8080
+      # Ollama corre fuera de Docker, en la misma computadora. Es opcional.
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-qwen3.5:4b}
+    extra_hosts: ["host.docker.internal:host-gateway"]
     depends_on:
       pasarela: { condition: service_healthy }
     healthcheck:

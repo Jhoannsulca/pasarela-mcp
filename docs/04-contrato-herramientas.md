@@ -131,7 +131,7 @@ Calcula cuotas mensuales entre ingreso neto disponible. Puede simular una cuota 
 
 ## riesgo_evaluar_reglas
 
-Aplica las reglas configuradas por la cooperativa y explica cada resultado. No decide el crédito. Solo lectura.
+Evalúa si un socio está sobreendeudado: aplica las reglas de la cooperativa y explica cada resultado. Úsala cuando pidan evaluar o revisar a un socio. No decide el crédito. Solo lectura.
 
 **Entrada**
 
@@ -235,7 +235,7 @@ Prepara un ticket y lo envía a aprobación. No lo crea: otra persona debe aprob
 
 ## servicios_consultar_solicitud
 
-Muestra el estado de una solicitud hecha por la persona conectada.
+Muestra si una solicitud ya fue aprobada y si su ticket se creó. Requiere el código que entregó servicios_crear_ticket; sin ese código no la uses.
 
 **Entrada**
 

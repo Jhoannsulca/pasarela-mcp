@@ -97,7 +97,11 @@ El servicio `asistente` une la pantalla del chat, el modelo y la pasarela. Muest
 3. El modelo elige una herramienta. El servicio la llama y le devuelve el resultado.
 4. El modelo redacta la respuesta. El ciclo se corta después de cuatro llamadas.
 
-El modelo está detrás de la interfaz `Model`. `SimulatedModel` usa palabras clave y plantillas, sin costo ni conexión. Para usar una IA real, en la nube o local, se escribe otra implementación. Con datos reales, antes hay que resolver el [secreto bancario](03-controles-sbs.md).
+El modelo está detrás de la interfaz `Model`. `SimulatedModel` usa palabras clave y plantillas, sin costo ni conexión. `OllamaModel` usa una IA que corre en la propia computadora; la persona elige cuál responde.
+
+Ollama recibe la conversación, las herramientas del rol y los resultados ya enmascarados. No recibe el token ni alcanza la pasarela. Si falla después de una consulta, el chat muestra igual lo que se consultó, para que nadie repita una solicitud.
+
+Para usar una IA en la nube se escribe otra implementación. Con datos reales, antes hay que resolver el [secreto bancario](03-controles-sbs.md).
 
 El servicio no guarda conversaciones: viven en la memoria del navegador.
 
