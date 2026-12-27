@@ -183,6 +183,23 @@ class GatewayIT {
 
     // --- Protocolo e identidad ---
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', quoteCharacter = '`', value = {
+            "{mal|400|-32600", "{}|400|-32600", "null|500|-32603", "{\"jsonrpc\":\"2.0\",\"id\":1,\"result\":{}}|400|-32600",
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\"}|200|-32603",
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"initialize\",\"params\":5}|200|-32603",
+            "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"nada\"}|200|-32601"})
+    void unMensajeMalFormadoNoMuestraDetallesInternos(String body, int status, int code) {
+        var headers = new HttpHeaders();
+        headers.setBearerAuth(token("ana"));
+        headers.setContentType(MediaType.APPLICATION_JSON);
+        headers.setAccept(List.of(MediaType.APPLICATION_JSON, MediaType.TEXT_EVENT_STREAM));
+        var response = http.exchange("/mcp", HttpMethod.POST, new HttpEntity<>(body, headers), String.class);
+        assertThat(response.getStatusCode().value()).isEqualTo(status);
+        assertThat(json.readTree(response.getBody()).at("/error/code").asInt()).isEqualTo(code);
+        assertThat(response.getBody()).doesNotContain("stackTrace", "java", "modelcontextprotocol", "jackson");
+    }
+
     @Test
     void sinTokenNoEntra() {
         var response = post(null, true, "tools/list", Map.of());

@@ -17,7 +17,9 @@ import io.modelcontextprotocol.server.McpStatelessServerFeatures.SyncToolSpecifi
 import io.modelcontextprotocol.server.McpStatelessServerHandler;
 import io.modelcontextprotocol.server.transport.DefaultServerTransportSecurityValidator;
 import io.modelcontextprotocol.server.transport.HttpServletStatelessServerTransport;
+import io.modelcontextprotocol.spec.McpError;
 import io.modelcontextprotocol.spec.McpSchema;
+import io.modelcontextprotocol.spec.McpSchema.JSONRPCResponse.JSONRPCError;
 import io.modelcontextprotocol.spec.McpStatelessServerTransport;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServlet;
@@ -37,10 +39,14 @@ import pe.coopac.pasarela.gateway.ToolGateway.Outcome;
 import pe.coopac.pasarela.gateway.ToolManifest;
 import pe.coopac.pasarela.gateway.ToolRegistry;
 import reactor.core.publisher.Mono;
+import tools.jackson.core.JsonGenerator;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.SerializationContext;
+import tools.jackson.databind.ValueSerializer;
 import tools.jackson.databind.json.JsonMapper;
+import tools.jackson.databind.module.SimpleModule;
 
 /**
  * Publica `/mcp` para la especificación 2026-07-28 y para las anteriores. Ambas llegan a ToolGateway, que valida,
@@ -71,7 +77,7 @@ class McpConfig {
     McpConfig(ToolGateway gateway, ObjectMapper json, PasarelaProperties properties) {
         this.gateway = gateway;
         this.json = json;
-        this.mcpJson = new JacksonMcpJsonMapper(new JsonMapper());
+        this.mcpJson = new JacksonMcpJsonMapper(JsonMapper.builder().addModule(new SimpleModule().addSerializer(McpError.class, new ErrorSerializer())).build());
         this.origins = DefaultServerTransportSecurityValidator.builder().allowedOrigins(properties.allowedOrigins()).build();
     }
 
@@ -146,7 +152,8 @@ class McpConfig {
                     @Override
                     public Mono<McpSchema.JSONRPCResponse> handleRequest(McpTransportContext ctx, McpSchema.JSONRPCRequest request) {
                         return McpSchema.METHOD_TOOLS_CALL.equals(request.method())
-                                ? Mono.fromSupplier(() -> legacyCall(ctx, request)) : sdk.handleRequest(ctx, request);
+                                ? Mono.fromSupplier(() -> legacyCall(ctx, request))
+                                : sdk.handleRequest(ctx, request).map(McpConfig::withoutInternals);
                     }
 
                     @Override
@@ -187,6 +194,27 @@ class McpConfig {
         return McpSchema.Tool.builder(t.name(), map(t.inputSchema())).title(t.title()).description(t.description())
                 .outputSchema(map(t.outputSchema())).annotations(McpSchema.ToolAnnotations.builder()
                         .readOnlyHint(read).destructiveHint(false).openWorldHint(false).build()).build();
+    }
+
+    /** El SDK responde un pedido mal formado con el error de Java, incluida su traza. Aquí sale solo el código y el mensaje. */
+    private static class ErrorSerializer extends ValueSerializer<McpError> {
+        @Override
+        public void serialize(McpError e, JsonGenerator out, SerializationContext ctx) {
+            // Sin `id`: el pedido no se pudo leer. El SDK no permite construir una respuesta así.
+            out.writeStartObject().writeStringProperty("jsonrpc", McpSchema.JSONRPC_VERSION)
+                    .writePOJOProperty("error", publicError(e.getJsonRpcError())).writeEndObject();
+        }
+    }
+
+    private static McpSchema.JSONRPCResponse withoutInternals(McpSchema.JSONRPCResponse response) {
+        return response.error() == null ? response : McpSchema.JSONRPCResponse.error(response.id(), publicError(response.error()));
+    }
+
+    /** En un error interno, el mensaje nombra clases del código: el SDK ya lo deja en el registro del servidor y no se envía. */
+    private static JSONRPCError publicError(JSONRPCError error) {
+        boolean internal = error == null || error.code() == McpSchema.ErrorCodes.INTERNAL_ERROR;
+        return internal ? new JSONRPCError(McpSchema.ErrorCodes.INTERNAL_ERROR, "Internal error", null)
+                : new JSONRPCError(error.code(), error.message(), null);
     }
 
     // --- Comunes ---
