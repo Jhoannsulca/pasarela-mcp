@@ -52,6 +52,15 @@ class SimulatedModelTest {
                 .containsEntry("asunto", "Falló el respaldo nocturno").containsEntry("categoria", "BASE_DE_DATOS").containsEntry("prioridad", "ALTA");
     }
 
+    @ParameterizedTest
+    @CsvSource(delimiter = '|', value = {
+            "NO_ENCONTRADO: No se encontró (traza x)|La pasarela rechazó la consulta. No se encontró (traza x)",
+            "SERVICIO_NO_DISPONIBLE: No responde (traza x)|No responde (traza x)", "ERROR_INTERNO: Avisa a TI (traza x)|Avisa a TI (traza x)"})
+    void distingueUnRechazoDeUnaFalla(String error, String expected) {
+        var decision = model.next(new Turn(List.of(), "¿Hay algún servicio caído?", ALL, List.of(new Observation("ti_estado_servicios", null, error))));
+        assertThat(((Answer) decision).text()).isEqualTo(expected);
+    }
+
     @Test
     void noPideUnaHerramientaQueElRolNoTiene() {
         var decision = model.next(new Turn(List.of(), "¿Qué tickets hay?", tools("riesgo_evaluar_reglas"), List.of()));

@@ -27,7 +27,7 @@ Método: STRIDE sobre el recorrido de una llamada, más los riesgos propios de u
 | A5 | **Escalar permisos** llamando a una herramienta oculta | Se autoriza en cada llamada, no solo al listar | |
 | A6 | **Consultar socios de otra agencia** | ABAC sobre el dato leído; mismo mensaje que "no existe" | |
 | A7 | **Inyección SQL** | Sin SQL libre; parámetros enlazados; esquema con patrones; cuenta de solo lectura | |
-| A8 | **Escritura sin control** | Aprobación por otra persona, comprobada en el servicio y en la base; vence en 24 horas | Dos personas pueden ponerse de acuerdo |
+| A8 | **Escritura sin control** | Aprobación por otra persona, comprobada en el servicio y en la base; vence en 24 horas; apagar la herramienta detiene lo pendiente | Dos personas pueden ponerse de acuerdo |
 | A9 | **Borrar huellas** | Cuenta sin permiso de cambio; disparadores; cadena SHA-256; puntos de control | El superusuario puede rehacer toda la cadena. Por eso los puntos de control deben salir a un SIEM o a almacenamiento WORM |
 | A10 | **Fuga de PII** en respuestas o registros | Enmascaramiento por campo, redacción por patrón y argumentos redactados | Los nombres dentro de textos libres no se detectan |
 | A11 | **Salida inesperada** de un sistema reemplazado | Esquema de salida estricto | |

@@ -37,7 +37,7 @@ Cada `tools/call` pasa por estos pasos, en este orden. Si uno falla, la llamada 
 | 6 | **Esquema de entrada.** JSON Schema estricto, sin campos adicionales | `ENTRADA_INVALIDA` |
 | 7 | **Auditoría previa.** Se inserta `AUTORIZADA`. Si no se puede escribir, no se ejecuta | `ERROR_INTERNO` |
 | 8 | **Aprobación.** Una escritura se guarda como solicitud y no se ejecuta | Devuelve la solicitud |
-| 9 | **Ejecución**, con ABAC de agencia sobre el dato leído | `NO_ENCONTRADO` |
+| 9 | **Ejecución**, con ABAC de agencia sobre el dato leído | `NO_ENCONTRADO` o `SERVICIO_NO_DISPONIBLE` |
 | 10 | **Redacción de PII** en todos los textos de la salida | |
 | 11 | **Esquema de salida.** Lo que no cumple el contrato no sale | `ERROR_INTERNO` |
 | 12 | **Auditoría final.** `COMPLETADA` o `ERROR`, con duración | `ERROR_INTERNO` |
@@ -46,7 +46,7 @@ Una herramienta inexistente, apagada o sin permiso recibe el mismo mensaje. Un s
 
 ## Decisiones
 
-**El contrato vive en el código; el estado, en la base.** Los archivos de `backend/src/main/resources/tools` definen nombre, esquemas y si la herramienta escribe o exige aprobación. La base solo guarda si está encendida, sus límites y sus permisos. Un administrador puede apagar una herramienta, pero no quitarle la aprobación. Si el código y la base no coinciden, la pasarela no arranca.
+**El contrato vive en el código; el estado, en la base.** Los archivos de `backend/src/main/resources/tools` definen nombre, esquemas y si la herramienta escribe o exige aprobación. La base solo guarda si está encendida, sus límites y sus permisos. Un administrador puede apagar una herramienta, pero no quitarle la aprobación. Apagarla detiene también las solicitudes pendientes o por reintentar. Si el código y la base no coinciden, la pasarela no arranca.
 
 **No hay SQL libre.** Ninguna herramienta acepta consultas, nombres de tabla ni filtros abiertos. Los adaptadores usan sentencias fijas con parámetros y una cuenta que solo lee vistas.
 
