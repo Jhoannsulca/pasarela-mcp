@@ -74,7 +74,10 @@ class AdminController {
 
     record RiskParameterUpdate(@NotNull @DecimalMin("0") @Max(1000) BigDecimal value) {}
 
-    record Decision(@NotNull Boolean approve, @Size(max = 500) String comment) {}
+    /** PostgreSQL no admite el carácter nulo. */
+    private static final String NO_NULL = "[^\\x00]*";
+
+    record Decision(@NotNull Boolean approve, @Size(max = 500) @Pattern(regexp = NO_NULL) String comment) {}
 
     private final JdbcClient db;
     private final ToolRegistry registry;
@@ -173,8 +176,8 @@ class AdminController {
     }
 
     @GetMapping("/audit")
-    List<AuditLog.Row> audit(@RequestParam(required = false) Long before, @RequestParam(required = false) String actor,
-                             @RequestParam(required = false) String type, @RequestParam(required = false) UUID trace,
+    List<AuditLog.Row> audit(@RequestParam(required = false) Long before, @RequestParam(required = false) @Pattern(regexp = NO_NULL) String actor,
+                             @RequestParam(required = false) @Pattern(regexp = NO_NULL) String type, @RequestParam(required = false) UUID trace,
                              @RequestParam(defaultValue = "50") @Min(1) @Max(200) int limit) {
         return audit.search(before, blank(actor), blank(type), trace, limit);
     }

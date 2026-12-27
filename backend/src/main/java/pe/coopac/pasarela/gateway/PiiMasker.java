@@ -41,7 +41,9 @@ public final class PiiMasker {
         return value.length() <= 4 ? "****" : "****" + value.substring(value.length() - 4);
     }
 
+    /** También reemplaza el carácter nulo: PostgreSQL no lo admite y la llamada quedaría sin auditar. */
     public static String text(String value) {
+        value = value.replace('\0', '\uFFFD');
         if (UUID.matcher(value).matches()) {
             return value;
         }
