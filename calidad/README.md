@@ -64,6 +64,8 @@ Un resultado limpio no demuestra que un sistema sea seguro. Las herramientas no 
 | Tomcat, el controlador de PostgreSQL y Jackson con fallas conocidas | Trivy | Actualizados |
 | Paquetes del sistema desactualizados en las imágenes, y el panel corría como `root` | Trivy | Corregido |
 | La política de contenido permitía estilos incrustados y no limitaba formularios | ZAP | Corregido |
+| Las acciones de GitHub se usaban por etiqueta, que su autor puede cambiar | Semgrep | Fijadas a una versión exacta |
+| El panel reenviaba a la pasarela el nombre de servidor que escribe el visitante | Semgrep | Corregido |
 | La respuesta técnica del chat no se podía recorrer con el teclado | axe | Corregido |
 | Spring Boot 3.5 y Angular 17 ya no reciben parches abiertos | Trivy | **Pendiente.** Aceptado hasta el 31/03/2027 porque el proyecto no usa las funciones afectadas. La solución es cambiar de versión |
 
