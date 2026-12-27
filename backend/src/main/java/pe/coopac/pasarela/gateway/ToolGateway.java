@@ -101,7 +101,9 @@ public class ToolGateway {
     private Outcome fail(UUID trace, Caller caller, String tool, boolean authorized, GatewayException e, JsonNode details, long start) {
         Code code = e.code();
         try {
-            Type type = authorized || code == Code.ERROR_INTERNO ? Type.ERROR : Type.DENEGADA;
+            // Pedir un dato ajeno o inexistente es un rechazo, no una falla: así aparece al buscar DENEGADA.
+            boolean failure = code == Code.ERROR_INTERNO || code == Code.SERVICIO_NO_DISPONIBLE;
+            Type type = failure || authorized && code != Code.NO_ENCONTRADO ? Type.ERROR : Type.DENEGADA;
             audit.append(new Event(trace, caller, type, tool, code + ":" + e.auditReason(), details, elapsed(start)));
         } catch (RuntimeException auditFailure) {
             log.error("Traza {}: no se pudo auditar un rechazo", trace, auditFailure);

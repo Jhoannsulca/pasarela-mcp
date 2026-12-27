@@ -47,7 +47,7 @@ test('la cadena de auditoría está íntegra y los rechazos quedan registrados',
   await page.getByRole('button', { name: 'Filtrar' }).click();
   const filas = page.locator('tbody tr');
   await expect(filas.filter({ hasNotText: 'DENEGADA' })).toHaveCount(0);
-  await expect(filas.first()).toContainText('ana');
+  await expect(filas.first()).toContainText('OTRA_AGENCIA');
 });
 
 test('un código de traza mal escrito se explica', async ({ page }) => {

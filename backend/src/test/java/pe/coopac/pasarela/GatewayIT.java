@@ -248,6 +248,7 @@ class GatewayIT {
     void otraAgenciaRespondeIgualQueInexistente() {
         String other = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));
         assertThat(lastAudit().get("reason").asText()).isEqualTo("NO_ENCONTRADO:OTRA_AGENCIA");
+        assertThat(lastAudit().get("eventType").asText()).isEqualTo("DENEGADA");
         String missing = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-9999"));
         assertThat(other.replaceAll("traza .*", "")).isEqualTo(missing.replaceAll("traza .*", ""));
         ok("nora", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));

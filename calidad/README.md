@@ -59,6 +59,7 @@ Un resultado limpio no demuestra que un sistema sea seguro. Las herramientas no 
 | Hallazgo | Encontrado con | Estado |
 |---|---|---|
 | Un carácter nulo en una consulta hacía que el intento rechazado **no quedara en la auditoría**. No entregaba datos | ZAP y revisión a mano | Corregido, con prueba |
+| Consultar a un socio de otra agencia se registraba como ERROR y no como DENEGADA, así que auditoría no lo veía al buscar rechazos | Playwright | Corregido, con prueba |
 | Un filtro de auditoría con ese carácter respondía error 500 | ZAP | Corregido, con prueba |
 | El asistente respondía "pasarela caída" (502) ante una solicitud mal formada | ZAP | Corregido, con prueba |
 | Tomcat, el controlador de PostgreSQL y Jackson con fallas conocidas | Trivy | Actualizados |

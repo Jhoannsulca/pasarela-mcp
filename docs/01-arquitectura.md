@@ -40,7 +40,7 @@ Cada `tools/call` pasa por estos pasos, en este orden. Si uno falla, la llamada 
 | 9 | **Ejecución**, con ABAC de agencia sobre el dato leído | `NO_ENCONTRADO` o `SERVICIO_NO_DISPONIBLE` |
 | 10 | **Redacción de PII** en todos los textos de la salida | |
 | 11 | **Esquema de salida.** Lo que no cumple el contrato no sale | `ERROR_INTERNO` |
-| 12 | **Auditoría final.** `COMPLETADA` o `ERROR`, con duración | `ERROR_INTERNO` |
+| 12 | **Auditoría final.** `COMPLETADA`, `DENEGADA` si el dato es ajeno o no existe, o `ERROR`, con duración | `ERROR_INTERNO` |
 
 Una herramienta inexistente, apagada o sin permiso recibe el mismo mensaje. Un socio de otra agencia recibe el mismo mensaje que uno inexistente. Así la respuesta no revela qué existe; el motivo real queda en la auditoría.
 
