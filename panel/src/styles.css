@@ -50,3 +50,7 @@ details ol { margin: 8px 0 0; padding-left: 22px; } details li { margin-bottom: 
 pre { max-height: 260px; overflow: auto; margin: 6px 0 0; padding: 10px 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; font: 12px/1.5 ui-monospace, Consolas, monospace; }
 .examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 12px; } .examples button { font-size: 14px; white-space: normal; text-align: left; }
 .grow { flex: 1 1 240px; }
+.manual { max-width: 780px; margin: 0 auto; } .manual a, .login a { color: var(--accent); }
+.manual details { background: var(--surface); color: var(--ink); font-size: 15px; border: 1px solid var(--line); border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; }
+.manual summary { width: auto; font-weight: 600; } .manual p { max-width: 70ch; }
+.manual dl { display: block; margin: 12px 0 0; } .manual dt { color: var(--ink); font-weight: 500; } .manual dd { color: var(--muted); margin-bottom: 10px; }

@@ -1,0 +1,44 @@
+# Plan de ZAP. atacar.sh completa los tokens. Solo apunta a la demostración.
+env:
+  contexts:
+    - name: demo
+      urls: ["http://panel:8080", "http://pasarela:8080"]
+      includePaths: ["http://panel:8080.*", "http://pasarela:8080/mcp.*"]
+  parameters: { failOnError: true, failOnWarning: false, progressToStdout: true }
+jobs:
+  - type: passiveScan-config
+    parameters: { scanOnlyInScope: true }
+  - type: replacer # cada zona se ataca con el rol que sí puede entrar
+    parameters: { deleteAllRules: true }
+    rules:
+      - { description: panel, url: "http://panel:8080/api/.*", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer {{ELENA}}" }
+      - { description: chat, url: "http://panel:8080/asistente-api/.*", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer {{NORA}}" }
+      - { description: mcp, url: "http://pasarela:8080/mcp.*", matchType: req_header, matchString: Authorization, matchRegex: false, replacementString: "Bearer {{NORA}}" }
+  - type: openapi
+    parameters: { apiFile: /zap/laboratorio/api.yaml, targetUrl: "http://panel:8080", context: demo }
+  - type: requestor
+    parameters: {}
+    requests:
+      - { url: "http://panel:8080/", method: GET, responseCode: 200 }
+      - url: "http://pasarela:8080/mcp"
+        method: POST
+        headers: ["Content-Type: application/json", "Accept: application/json, text/event-stream", "MCP-Protocol-Version: 2025-06-18"]
+        data: '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"riesgo_resumen_deuda","arguments":{"socio":"S-0004"}}}'
+        responseCode: 200
+      - { url: "http://panel:8080/api/tools", method: GET, responseCode: 200 }
+      - url: "http://panel:8080/asistente-api/mensajes"
+        method: POST
+        headers: ["Content-Type: application/json"]
+        data: '{"text":"Evalua al socio S-0004","history":[],"engine":"SIMULADA"}'
+        responseCode: 200
+  - type: passiveScan-wait
+    parameters: { maxDuration: 2 }
+  - type: activeScan
+    parameters: { context: demo, maxScanDurationInMins: 8, maxRuleDurationInMins: 2, threadPerHost: 4 }
+    policyDefinition: { defaultStrength: medium, defaultThreshold: medium }
+  - type: report
+    parameters: { template: traditional-html, reportDir: /informes, reportFile: ataque.html, reportTitle: Ataque a la demostración, displayReport: false }
+  - type: report
+    parameters: { template: traditional-json, reportDir: /informes, reportFile: ataque.json, displayReport: false }
+  - type: exitStatus # termina con error ante un hallazgo de riesgo alto
+    parameters: { errorLevel: High, warnLevel: Informational, okExitValue: 0, warnExitValue: 0, errorExitValue: 1 }

@@ -34,13 +34,15 @@ Método: STRIDE sobre el recorrido de una llamada, más los riesgos propios de u
 | A12 | **Un administrador abusa del panel** | No puede consultar socios ni aprobar; cada cambio queda auditado; no puede quitar aprobaciones | Puede ampliar permisos. Conviene exigir doble control para cambios de política |
 | A13 | **Saturación**, también de la auditoría con llamadas inválidas | Límite general y por herramienta, tamaño máximo de solicitud y tiempo máximo de consulta | Falta limitar por IP en el proxy de entrada |
 | A14 | **Datos enviados a un modelo externo** | Salida mínima y enmascarada. Con la IA local, los datos no salen del equipo | Ingresos y deudas sí llegan al modelo. Ver el [documento de controles](03-controles-sbs.md) |
-| A15 | **Dependencias vulnerables** | Versiones fijas | Falta análisis de dependencias en CI. Spring Boot 3.5 y Angular 17 ya no reciben parches abiertos |
+| A15 | **Dependencias vulnerables** | Versiones fijas y [revisión semanal](../calidad/README.md) de librerías e imágenes | Spring Boot 3.5 y Angular 17 ya no reciben parches abiertos |
 | A16 | **Falsificar tokens** con una clave compartida (HS256) | La pasarela solo acepta firma asimétrica: puede validar tokens, no crearlos | |
 | A17 | **Reutilizar en la intranet** un token enviado a la pasarela | Token propio, con audiencia `pasarela-mcp`. La intranet no debe aceptarlo | Depende de que la intranet valide firma y audiencia |
 
 ## Pruebas que respaldan los controles
 
 Las pruebas automáticas intentan A1, A3, A5, A6, A7, A8, A9 y A10. También prueban A13 y A16. El resto se revisa por diseño.
+
+El [laboratorio](../calidad/README.md) prueba además A5, A6 y A12 desde la web, busca A7 en el código y ataca la demostración con OWASP ZAP.
 
 ## Lo que no se audita en la base
 

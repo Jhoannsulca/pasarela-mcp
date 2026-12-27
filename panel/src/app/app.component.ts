@@ -1,5 +1,7 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { DemoSession, DemoUser } from './demo/demo-session';
 
 const HOME: Record<string, string> = { ADMIN_PASARELA: '/herramientas', AUDITOR: '/auditoria', SUPERVISOR_TI: '/aprobaciones' };
@@ -21,9 +23,12 @@ const WITHOUT_CHAT = ['ADMIN_PASARELA', 'AUDITOR'];
           <a routerLink="/politicas" routerLinkActive="active">Políticas</a>
           <a routerLink="/auditoria" routerLinkActive="active">Auditoría</a>
         }
+        <a routerLink="/manual" routerLinkActive="active">Manual</a>
         <span class="user">{{ user.descripcion }}</span>
         <button class="secondary" (click)="leave()">Salir</button>
       </nav>
+    }
+    @if (session.user() || readingManual()) {
       <main><router-outlet /></main>
     } @else {
       <main class="login">
@@ -32,6 +37,7 @@ const WITHOUT_CHAT = ['ADMIN_PASARELA', 'AUDITOR'];
         @for (u of users(); track u.usuario) {
           <button class="person" (click)="enter(u)"><strong>{{ u.usuario }}</strong><span>{{ u.descripcion }}</span></button>
         }
+        <p><a routerLink="/manual">Leer el manual de uso</a></p>
         @if (message()) { <p class="message" role="status">{{ message() }}</p> }
       </main>
     }`,
@@ -41,6 +47,10 @@ export class AppComponent implements OnInit {
   private readonly router = inject(Router);
   readonly users = signal<DemoUser[]>([]);
   readonly message = signal('');
+
+  /** El manual se puede leer sin entrar. */
+  readonly readingManual = toSignal(this.router.events.pipe(
+    filter(e => e instanceof NavigationEnd), map(e => (e as NavigationEnd).urlAfterRedirects.startsWith('/manual'))), { initialValue: false });
 
   usesChat = (user: DemoUser) => !WITHOUT_CHAT.includes(user.rol);
 

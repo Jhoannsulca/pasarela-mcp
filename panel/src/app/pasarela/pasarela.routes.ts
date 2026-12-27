@@ -11,4 +11,5 @@ export const PASARELA_ROUTES: Routes = [
   { path: 'herramientas', canMatch: administration, loadComponent: () => import('./tools.component').then(m => m.ToolsComponent) },
   { path: 'politicas', canMatch: administration, loadComponent: () => import('./policies.component').then(m => m.PoliciesComponent) },
   { path: 'aprobaciones', canMatch: [oneOf('SUPERVISOR_TI')], loadComponent: () => import('./approvals.component').then(m => m.ApprovalsComponent) },
+  { path: 'manual', loadComponent: () => import('./manual.component').then(m => m.ManualComponent) },
 ];

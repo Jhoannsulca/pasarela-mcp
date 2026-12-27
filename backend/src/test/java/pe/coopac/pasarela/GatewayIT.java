@@ -248,6 +248,7 @@ class GatewayIT {
     void otraAgenciaRespondeIgualQueInexistente() {
         String other = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));
         assertThat(lastAudit().get("reason").asText()).isEqualTo("NO_ENCONTRADO:OTRA_AGENCIA");
+        assertThat(lastAudit().get("eventType").asText()).isEqualTo("DENEGADA");
         String missing = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-9999"));
         assertThat(other.replaceAll("traza .*", "")).isEqualTo(missing.replaceAll("traza .*", ""));
         ok("nora", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));
@@ -275,6 +276,21 @@ class GatewayIT {
         assertThat(error("ana", "riesgo_resumen_deuda", Map.of("socio", "S-0001' OR '1'='1"))).startsWith("ENTRADA_INVALIDA").doesNotContain("OR");
         assertThat(error("ana", "riesgo_resumen_deuda", Map.of("socio", "S-0001", "sql", "SELECT 1"))).startsWith("ENTRADA_INVALIDA");
         assertThat(error("ana", "riesgo_resumen_deuda", Map.of())).contains("falta un campo obligatorio");
+    }
+
+    /** Lo encontró el laboratorio (ZAP): PostgreSQL rechaza el carácter nulo y el intento quedaba sin registro. */
+    @Test
+    void unCaracterNuloSeRechazaYQuedaAuditado() {
+        assertThat(error("ana", "riesgo_resumen_deuda", Map.of("socio", "S-0001\0"))).startsWith("ENTRADA_INVALIDA");
+        assertThat(lastAudit().get("reason").asText()).isEqualTo("ENTRADA_INVALIDA:ESQUEMA_DE_ENTRADA");
+        assertThat(error("tomas", "ti_buscar_conocimiento", Map.of("consulta", "respaldo\0 nocturno"))).startsWith("ENTRADA_INVALIDA");
+        assertThat(lastAudit().get("tool").asText()).isEqualTo("ti_buscar_conocimiento");
+        // Versión anterior de MCP: en la nueva, el nombre viaja también en una cabecera y no admite este carácter.
+        post("ana", false, "tools/call", Map.of("name", "herramienta\0inventada", "arguments", Map.of()));
+        assertThat(lastAudit().get("reason").asText()).isEqualTo("NO_AUTORIZADO:NO_REGISTRADA");
+        assertThat(api("elena", HttpMethod.GET, "/audit?actor=ana\0", null).getStatusCode().value()).isEqualTo(400);
+        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + java.util.UUID.randomUUID() + "/decision",
+                Map.of("approve", false, "comment", "x\0")).getStatusCode().value()).isEqualTo(400);
     }
 
     @Test

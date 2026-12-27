@@ -6,7 +6,7 @@ COPY src src
 RUN --mount=type=cache,id=maven-asistente,target=/root/.m2 mvn -q -B package -DskipTests
 
 FROM eclipse-temurin:21-jre-alpine
-RUN adduser -D -H app
+RUN apk upgrade --no-cache && adduser -D -H app
 USER app
 COPY --from=build /app/target/asistente.jar /app.jar
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "/app.jar"]

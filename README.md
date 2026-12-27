@@ -1,6 +1,7 @@
 # Pasarela MCP segura para cooperativas
 
 [![Pruebas](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/pruebas.yml)
+[![Calidad y seguridad](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/calidad.yml/badge.svg)](https://github.com/Jhoannsulca/pasarela-mcp/actions/workflows/calidad.yml)
 
 Un asistente de IA puede consultar sistemas internos de una cooperativa de ahorro y crédito, pero solo a través de esta pasarela. El modelo elige la herramienta y explica el resultado. La pasarela autoriza, calcula, oculta datos personales y audita.
 
@@ -33,6 +34,7 @@ La primera vez descarga imágenes y dependencias, así que puede tardar varios m
 Para apagar todo: `docker compose down`.
 
 - Servidor MCP: http://localhost:8080/mcp
+- Manual de uso: http://localhost:4200/manual. Al entrar, se abre en la parte que corresponde a cada rol.
 
 | Persona | Rol | Dónde trabaja |
 |---|---|---|
@@ -134,6 +136,8 @@ mvn -f backend/pom.xml test      # Java 21 y Docker; usa un PostgreSQL 17 tempor
 mvn -f asistente/pom.xml test    # Java 21
 ```
 
+El [laboratorio de calidad y seguridad](calidad/README.md) prueba la web con Playwright, revisa el código y las dependencias, y ataca la demostración con OWASP ZAP. Ahí están el manual y lo que encontró.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -143,6 +147,7 @@ mvn -f asistente/pom.xml test    # Java 21
 | `asistente` | Servicio del chat: cliente MCP en Java 21, con una IA simulada y otra local (Ollama) |
 | `mock-intranet` | API simulada de la mesa de servicios, Java 17 |
 | `db/init` | Cuentas de PostgreSQL con privilegio mínimo |
+| `calidad` | Laboratorio de calidad y seguridad, con su manual |
 | `docs` | Diseño y operación |
 
 ## Documentación
@@ -160,7 +165,7 @@ mvn -f asistente/pom.xml test    # Java 21
 - Los umbrales de riesgo son ilustrativos. La SBS no fija un número.
 - Las iniciales, ingresos y deudas sí llegan al modelo. Usar datos reales con un modelo en la nube requiere aprobación de Legal y Cumplimiento.
 - Los nombres propios dentro de un texto libre no se detectan.
-- No hay alta disponibilidad, pruebas de carga ni prueba de penetración.
+- No hay alta disponibilidad ni pruebas de carga. El ataque automático del laboratorio no reemplaza una prueba de penetración.
 - El panel incluido entra sin contraseña. En producción se monta dentro de la intranet.
 - Spring Boot 3.5 y Angular 17 ya no reciben soporte abierto, y Angular 17 tiene vulnerabilidades conocidas sin parche. Ver [versiones](docs/01-arquitectura.md#versiones).
 

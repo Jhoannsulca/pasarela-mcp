@@ -40,7 +40,7 @@ Cada `tools/call` pasa por estos pasos, en este orden. Si uno falla, la llamada 
 | 9 | **Ejecución**, con ABAC de agencia sobre el dato leído | `NO_ENCONTRADO` o `SERVICIO_NO_DISPONIBLE` |
 | 10 | **Redacción de PII** en todos los textos de la salida | |
 | 11 | **Esquema de salida.** Lo que no cumple el contrato no sale | `ERROR_INTERNO` |
-| 12 | **Auditoría final.** `COMPLETADA` o `ERROR`, con duración | `ERROR_INTERNO` |
+| 12 | **Auditoría final.** `COMPLETADA`, `DENEGADA` si el dato es ajeno o no existe, o `ERROR`, con duración | `ERROR_INTERNO` |
 
 Una herramienta inexistente, apagada o sin permiso recibe el mismo mensaje. Un socio de otra agencia recibe el mismo mensaje que uno inexistente. Así la respuesta no revela qué existe; el motivo real queda en la auditoría.
 
@@ -115,5 +115,7 @@ El servicio no guarda conversaciones: viven en la memoria del navegador.
 ## Versiones
 
 Se usa Spring Boot 3.5.16, según el requisito. Es la última versión de la rama 3.5, que [terminó su soporte abierto en junio de 2026](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/). Antes de producción conviene migrar a la rama 4 o contratar soporte extendido.
+
+Tomcat, Jackson y el controlador de PostgreSQL usan versiones más nuevas que las de Spring Boot 3.5.16, para recibir correcciones de seguridad. Las fallas que no tienen parche en la rama 3.5 están en la [lista de aceptadas](../calidad/seguridad/trivy/aceptadas.yaml), con el motivo.
 
 El panel usa Angular 17 para poder montarse en la intranet. Esa versión [ya no recibe soporte](https://angular.dev/reference/releases) y `npm audit` reporta vulnerabilidades altas que solo se corrigen en versiones mayores. Conviene actualizar el panel y la intranet juntos antes de producción.

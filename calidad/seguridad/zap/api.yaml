@@ -1,0 +1,37 @@
+# Lo que ZAP va a atacar en la demostración. No incluye los PUT: cambiarían las políticas durante el ataque.
+openapi: 3.0.3
+info: { title: Pasarela MCP, version: "1" }
+servers: [{ url: "http://panel:8080" }]
+paths:
+  /demo/users: { get: { responses: { "200": { description: ok } } } }
+  /demo/token:
+    post:
+      parameters: [{ name: usuario, in: query, required: true, schema: { type: string }, example: ana }]
+      responses: { "200": { description: ok } }
+  /api/tools: { get: { responses: { "200": { description: ok } } } }
+  /api/grants: { get: { responses: { "200": { description: ok } } } }
+  /api/risk-parameters: { get: { responses: { "200": { description: ok } } } }
+  /api/audit/verify: { get: { responses: { "200": { description: ok } } } }
+  /api/audit:
+    get:
+      parameters:
+        - { name: actor, in: query, schema: { type: string }, example: ana }
+        - { name: type, in: query, schema: { type: string }, example: DENEGADA }
+        - { name: trace, in: query, schema: { type: string }, example: 3f2b8c1e-0000-4000-8000-000000000000 }
+        - { name: before, in: query, schema: { type: integer }, example: 1000 }
+        - { name: limit, in: query, schema: { type: integer }, example: 50 }
+      responses: { "200": { description: ok } }
+  /asistente-api/ollama: { get: { responses: { "200": { description: ok } } } }
+  /asistente-api/mensajes:
+    post:
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                text: { type: string, example: Evalua al socio S-0004 }
+                engine: { type: string, example: SIMULADA }
+                history: { type: array, items: { type: object } }
+            example: { text: "Evalua al socio S-0004", history: [], engine: SIMULADA }
+      responses: { "200": { description: ok } }

@@ -48,7 +48,7 @@ const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo vuelvo atrás la actu
                   @if (s.error) { <li>La pasarela <strong>rechazó</strong> la llamada en {{ s.millis }} ms y lo dejó en la auditoría: <code class="inline">{{ s.error }}</code></li> }
                   @else {
                     <li>La pasarela revisó permisos, horario y límites, obtuvo los datos, ocultó los personales y lo auditó, en {{ s.millis }} ms. Respondió:
-                      <pre>{{ s.result | json }}</pre></li>
+                      <pre tabindex="0" role="region" aria-label="Respuesta de la pasarela">{{ s.result | json }}</pre></li>
                   }
                   @if (r.simulated) { <li>La IA explicó ese resultado en palabras. No calculó nada.</li> }
                 } @empty { <li>La IA respondió sin usar ninguna.</li> }

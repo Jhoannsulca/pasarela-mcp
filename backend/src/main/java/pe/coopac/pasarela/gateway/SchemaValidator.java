@@ -24,6 +24,9 @@ class SchemaValidator {
 
     /** Devuelve los problemas sin repetir los valores recibidos, que pueden contener datos personales. */
     List<String> problems(JsonNode schema, JsonNode value) {
+        if (value.toString().contains("\\u0000")) {
+            return List.of("La entrada tiene un carácter que no está permitido");
+        }
         return cache.computeIfAbsent(schema, registry::getSchema).validate(value).stream()
                 .map(SchemaValidator::describe).distinct().sorted().toList();
     }

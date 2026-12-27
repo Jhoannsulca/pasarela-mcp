@@ -1,0 +1,46 @@
+# Reglas propias de esta pasarela. Las generales vienen del registro de Semgrep.
+# Probar las reglas: semgrep scan --test calidad/seguridad/semgrep
+rules:
+  - id: sql-armado-con-texto
+    languages: [java]
+    severity: ERROR
+    message: El SQL no es un texto fijo. Usa parámetros con nombre (:valor). Solo se admite unir constantes.
+    metadata: { cwe: "CWE-89", amenaza: A7 }
+    patterns:
+      - pattern: $DB.sql($SQL)
+      - pattern-not: $DB.sql("...")
+  - id: demo-sin-perfil
+    languages: [java]
+    severity: ERROR
+    message: Un controlador bajo /demo debe llevar @Profile("demo"). Sin eso, producción entregaría tokens sin contraseña.
+    metadata: { cwe: "CWE-489", amenaza: A2 }
+    patterns:
+      - pattern: |
+          @RequestMapping("$RUTA")
+          class $C { ... }
+      - pattern-not: |
+          @Profile("demo")
+          class $C { ... }
+      - metavariable-regex: { metavariable: $RUTA, regex: '^/demo' }
+  - id: token-guardado-en-el-navegador
+    languages: [typescript]
+    severity: ERROR
+    message: No guardes datos de sesión en el navegador. Un script malicioso podría leerlos.
+    metadata: { cwe: "CWE-922", amenaza: A2 }
+    pattern-either:
+      - pattern: localStorage.setItem(...)
+      - pattern: sessionStorage.setItem(...)
+      - pattern: window.localStorage.setItem(...)
+      - pattern: window.sessionStorage.setItem(...)
+  - id: html-sin-limpiar
+    languages: [typescript]
+    severity: ERROR
+    message: Esto evita la limpieza de Angular. El texto de un ticket o de la IA podría ejecutar código.
+    metadata: { cwe: "CWE-79", amenaza: A1 }
+    pattern-either:
+      - pattern: $S.bypassSecurityTrustHtml(...)
+      - pattern: $S.bypassSecurityTrustScript(...)
+      - pattern: $S.bypassSecurityTrustUrl(...)
+      - pattern: $S.bypassSecurityTrustResourceUrl(...)
+      - pattern: $E.innerHTML = $V
+      - pattern-regex: '\[innerHTML\]'
