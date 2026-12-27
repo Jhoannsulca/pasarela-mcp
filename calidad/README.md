@@ -54,7 +54,7 @@ En GitHub: pestaña **Actions**, **Calidad y seguridad**, y elige una ejecución
 
 Un resultado limpio no demuestra que un sistema sea seguro. Las herramientas no entienden el negocio: revisa a mano los permisos, los montos y los flujos.
 
-## Qué encontró la primera vez (27/12/2026)
+## Qué encontró (27/12/2026)
 
 | Hallazgo | Encontrado con | Estado |
 |---|---|---|
@@ -68,6 +68,7 @@ Un resultado limpio no demuestra que un sistema sea seguro. Las herramientas no 
 | Las acciones de GitHub se usaban por etiqueta, que su autor puede cambiar | Semgrep | Fijadas a una versión exacta |
 | El panel reenviaba a la pasarela el nombre de servidor que escribe el visitante | Semgrep | Corregido |
 | La respuesta técnica del chat no se podía recorrer con el teclado | axe | Corregido |
+| Un mensaje MCP mal formado, del protocolo anterior y con sesión válida, devolvía la traza interna del código. No exponía datos | Comparación de respuestas al migrar | Corregido, con prueba |
 | Spring Boot 3.5 y Angular 17 ya no recibían parches abiertos, con 20 fallas aceptadas por un tiempo | Trivy | Corregido al migrar a Spring Boot 4.2 y Angular 22. La lista de aceptadas quedó vacía |
 
 ZAP también informa con riesgo medio que `/actuator/health` es público. Es a propósito: Docker lo usa y solo responde si el servicio está vivo.
