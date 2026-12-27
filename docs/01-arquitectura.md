@@ -116,4 +116,6 @@ El servicio no guarda conversaciones: viven en la memoria del navegador.
 
 Se usa Spring Boot 3.5.16, según el requisito. Es la última versión de la rama 3.5, que [terminó su soporte abierto en junio de 2026](https://spring.io/blog/2026/06/25/spring-boot-3-5-16-available-now/). Antes de producción conviene migrar a la rama 4 o contratar soporte extendido.
 
+Tomcat, Jackson y el controlador de PostgreSQL usan versiones más nuevas que las de Spring Boot 3.5.16, para recibir correcciones de seguridad. Las fallas que no tienen parche en la rama 3.5 están en la [lista de aceptadas](../calidad/seguridad/trivy/aceptadas.yaml), con el motivo.
+
 El panel usa Angular 17 para poder montarse en la intranet. Esa versión [ya no recibe soporte](https://angular.dev/reference/releases) y `npm audit` reporta vulnerabilidades altas que solo se corrigen en versiones mayores. Conviene actualizar el panel y la intranet juntos antes de producción.

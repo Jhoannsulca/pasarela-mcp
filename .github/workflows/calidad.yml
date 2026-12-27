@@ -1,0 +1,66 @@
+name: Calidad y seguridad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "0 12 * * 1" # lunes, 7:00 en Lima: aparecen fallas nuevas aunque el código no cambie
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: calidad-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  LAB: docker compose -f calidad/compose.yml run --rm
+
+jobs:
+  codigo:
+    name: Código (Semgrep)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - name: Probar las reglas propias
+        run: $LAB codigo semgrep scan --metrics=off --test calidad/seguridad/semgrep
+      - name: Revisar el código
+        run: $LAB codigo
+      - name: Resumen
+        if: ${{ !cancelled() }}
+        run: node calidad/resumen.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: informe-codigo, path: calidad/informes, retention-days: 30 }
+
+  demostracion:
+    name: Web, dependencias y ataque
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v6
+      - name: Levantar la demostración
+        id: demo
+        run: |
+          cp .env.example .env
+          docker compose up -d --build --wait
+      - name: Web (Playwright)
+        run: $LAB web
+      - name: Dependencias (Trivy)
+        if: ${{ !cancelled() && steps.demo.outcome == 'success' }}
+        run: $LAB dependencias
+      - name: Ataque (ZAP)
+        if: ${{ !cancelled() && steps.demo.outcome == 'success' }}
+        run: $LAB ataque
+      - name: Resumen
+        if: ${{ !cancelled() }}
+        run: node calidad/resumen.mjs
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with: { name: informes, path: calidad/informes, retention-days: 30 }
+      - name: Mostrar registros si algo falla
+        if: failure()
+        run: docker compose logs --tail 200

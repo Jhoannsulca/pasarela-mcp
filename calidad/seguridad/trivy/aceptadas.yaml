@@ -1,0 +1,63 @@
+# Fallas conocidas que se aceptan por un tiempo, con su motivo. Se revisó el código para cada una.
+# Al vencer la fecha, la revisión vuelve a fallar: hay que corregirla o justificarla de nuevo.
+vulnerabilities:
+  - id: CVE-2025-66035
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla filtra el token XSRF de una cookie. El panel no usa cookies."
+  - id: CVE-2026-50170
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-54266
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-68945
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-54267
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-101896
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-111752
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla ocurre al generar páginas en el servidor (SSR) o al hidratarlas. El panel solo corre en el navegador."
+  - id: CVE-2026-50171
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita que un tercero elija el formato. Los formatos del panel están fijos en el código."
+  - id: CVE-2026-54268
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita que un tercero elija el formato. Los formatos del panel están fijos en el código."
+  - id: CVE-2025-66412
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita plantillas con SVG o MathML enlazados a datos. El panel no los usa."
+  - id: CVE-2026-22610
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita plantillas con SVG o MathML enlazados a datos. El panel no los usa."
+  - id: CVE-2026-32635
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita textos traducidos con i18n. El panel no usa i18n."
+  - id: CVE-2026-69151
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita textos traducidos con i18n. El panel no usa i18n."
+  - id: CVE-2026-27970
+    expired_at: 2027-03-31
+    statement: "Angular 17 ya no recibe parches. La falla necesita textos traducidos con i18n. El panel no usa i18n."
+  - id: CVE-2026-47884
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Necesita vistas XSLT. Los servicios solo responden JSON."
+  - id: CVE-2026-47890
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Necesita SSE con fragmentos de vistas. No hay vistas."
+  - id: CVE-2026-59313
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Necesita SSE con rutas funcionales de Spring MVC. No se usan."
+  - id: CVE-2026-59414
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Necesita EndpointRequest o PathRequest en las reglas de seguridad. No se usan, y lo no declarado se rechaza."
+  - id: CVE-2026-59282
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Necesita enlazar nombres de campos enviados por el usuario a un objeto. Las entradas son JSON a records fijos."
+  - id: CVE-2026-47889
+    expired_at: 2027-03-31
+    statement: "Sin parche público para Spring Boot 3.5; se corrige al migrar a la versión 4. Solo afecta a WebFlux sobre Jetty. Se usa Spring MVC sobre Tomcat."

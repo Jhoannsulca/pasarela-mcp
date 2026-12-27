@@ -1,0 +1,78 @@
+# Laboratorio de calidad y seguridad. Manual: calidad/README.md
+# Uso, desde la raíz del repositorio y con la demostración encendida:
+#   docker compose -f calidad/compose.yml run --rm web
+name: pasarela-calidad
+
+services:
+  web: # recorre el panel y el chat como una persona
+    image: mcr.microsoft.com/playwright:v1.63.0-noble
+    working_dir: /web
+    ipc: host
+    environment:
+      OBJETIVO: ${OBJETIVO:-http://panel:8080}
+      INFORMES: /informes
+      CI: ${CI:-}
+    volumes:
+      - ./web:/web
+      - web-modulos:/web/node_modules
+      - ./informes:/informes
+    command: sh -c "npm ci --no-audit --no-fund --loglevel=error && npx playwright test"
+    networks: [demo]
+
+  codigo: # busca errores de seguridad en el código fuente
+    image: semgrep/semgrep:1.190.0
+    working_dir: /src
+    volumes:
+      - ..:/src:ro
+      - ./informes:/informes
+    command: >-
+      semgrep scan --metrics=off --error
+      --config calidad/seguridad/semgrep/reglas.yml
+      --config p/java --config p/typescript --config p/dockerfile --config p/docker-compose
+      --config p/github-actions --config p/secrets --config p/owasp-top-ten
+      --exclude calidad/seguridad/semgrep
+      --text --json-output=/informes/codigo.json .
+
+  dependencias: # busca fallas conocidas en librerías e imágenes, secretos y configuración
+    image: aquasec/trivy:0.77.0
+    entrypoint: [sh, calidad/seguridad/trivy/revisar.sh]
+    working_dir: /src
+    volumes:
+      - ..:/src:ro
+      - ./informes:/informes
+      - trivy:/root/.cache
+      - /var/run/docker.sock:/var/run/docker.sock # solo lee las imágenes de la demostración
+
+  ataque: # ataca la demostración. No acepta otro destino
+    image: zaproxy/zap-stable:2.17.0
+    user: root # para poder escribir en la carpeta de informes
+    entrypoint: [bash, /zap/laboratorio/atacar.sh]
+    volumes:
+      - ./seguridad/zap:/zap/laboratorio:ro
+      - ./informes:/informes
+    networks: [demo]
+
+  revision-pasiva: # mira un sitio sin atacarlo. Fuera de la demostración exige una autorización
+    image: zaproxy/zap-stable:2.17.0
+    user: root
+    entrypoint: [bash, /zap/laboratorio/mirar.sh]
+    environment:
+      OBJETIVO: ${OBJETIVO:-http://panel:8080}
+      AUTORIZACION: ${AUTORIZACION:-}
+    volumes:
+      - ./seguridad/zap:/zap/laboratorio:ro
+      - ./informes:/zap/wrk
+    networks: [demo]
+
+  resumen: # junta los informes en informes/resumen.md
+    image: mcr.microsoft.com/playwright:v1.63.0-noble
+    working_dir: /calidad
+    volumes: [".:/calidad"]
+    command: node resumen.mjs
+
+networks:
+  demo: { name: pasarela-mcp_publica, external: true }
+
+volumes:
+  web-modulos:
+  trivy:

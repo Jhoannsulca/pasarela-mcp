@@ -1,0 +1,12 @@
+{
+  "name": "pasarela-calidad-web",
+  "private": true,
+  "type": "module",
+  "scripts": { "test": "playwright test" },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.0",
+    "@playwright/test": "1.63.0",
+    "playwright-core": "1.63.0",
+    "@types/node": "^22.0.0"
+  }
+}
