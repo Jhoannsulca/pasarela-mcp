@@ -2,7 +2,8 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { PASARELA_IDENTITY } from './identity';
 
-/** Manual de uso. Se puede leer sin entrar; con sesión, abre primero lo que corresponde al rol. */
+/** Manual de uso. Se puede leer sin entrar; con sesión, abre primero lo que corresponde al rol.
+ * El mismo texto está en docs/manual.md: al cambiar uno, cambia el otro. Una prueba del laboratorio los compara. */
 @Component({
   standalone: true,
   imports: [RouterLink],

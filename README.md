@@ -7,6 +7,8 @@ Un asistente de IA puede consultar sistemas internos de una cooperativa de ahorr
 
 > Prototipo de portafolio. Los socios, tickets, servicios y runbooks son ficticios. No está conectado a ninguna cooperativa.
 
+**[Leer el manual de uso](docs/manual.md)**, por rol y con capturas, sin instalar nada.
+
 ![Aprobaciones en el panel](docs/img/aprobaciones.png)
 
 ## Qué resuelve
@@ -34,7 +36,7 @@ La primera vez descarga imágenes y dependencias, así que puede tardar varios m
 Para apagar todo: `docker compose down`.
 
 - Servidor MCP: http://localhost:8080/mcp
-- Manual de uso: http://localhost:4200/manual. Al entrar, se abre en la parte que corresponde a cada rol.
+- Manual de uso: [en GitHub](docs/manual.md) o en http://localhost:4200/manual. En el panel, se abre en la parte que corresponde a cada rol.
 
 | Persona | Rol | Dónde trabaja |
 |---|---|---|
@@ -151,6 +153,11 @@ El [laboratorio de calidad y seguridad](calidad/README.md) prueba la web con Pla
 | `docs` | Diseño y operación |
 
 ## Documentación
+
+- [Manual de uso](docs/manual.md)
+- [Manual del laboratorio de calidad y seguridad](calidad/README.md)
+
+Documentos técnicos:
 
 1. [Arquitectura e integración con la intranet](docs/01-arquitectura.md)
 2. [Modelo de amenazas](docs/02-modelo-de-amenazas.md)

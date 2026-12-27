@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 import { PERSONAS, Persona, entrar, ir, salir } from './apoyo';
 
@@ -56,4 +57,12 @@ test('el manual se lee sin entrar y se adapta al rol', async ({ page }) => {
 test('el manual abre al escribir su dirección', async ({ page }) => {
   await page.goto('/manual');
   await expect(page.getByRole('heading', { name: 'Manual de uso' })).toBeVisible();
+});
+
+test('el manual de GitHub dice lo mismo que el del panel', async ({ page }) => {
+  const publicado = readFileSync(process.env.MANUAL ?? '../../docs/manual.md', 'utf8').replaceAll('**', '');
+  await page.goto('/manual');
+  const textos = await page.locator('details').locator('summary, p, li, dt, dd').allTextContents();
+  expect(textos.length).toBeGreaterThan(30);
+  expect(textos.map(t => t.trim()).filter(t => !publicado.includes(t))).toEqual([]);
 });
