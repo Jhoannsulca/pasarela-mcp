@@ -51,7 +51,7 @@ La demostración entrega tokens sin contraseña, por eso solo escucha en `127.0.
 
 El chat de ejemplo muestra cómo se usaría la pasarela dentro de una intranet. Debajo de cada respuesta, **Qué pasó por detrás** enseña qué herramienta se eligió, con qué datos y qué respondió la pasarela.
 
-La IA del chat es **simulada**: usa reglas fijas, no cuesta nada y no necesita internet. Todo lo demás es el recorrido real, por MCP.
+Al empezar, la IA del chat es **simulada**: usa reglas fijas, no cuesta nada y no necesita internet. Todo lo demás es el recorrido real, por MCP.
 
 ```text
 Chat → asistente (IA simulada) → pasarela → sistemas simulados
@@ -67,6 +67,27 @@ Recorrido de cinco minutos:
 4. Sal y entra como `tomas`. Elige "Crea un ticket porque falló el respaldo nocturno". Solo se crea una solicitud.
 5. Entra como `sonia`, apruébala en Aprobaciones, vuelve como `tomas` y pregunta "¿Ya se creó?".
 6. Entra como `elena`. En Auditoría está todo lo que hiciste.
+
+## IA real y gratis en tu computadora
+
+El chat también puede usar una IA real con [Ollama](https://ollama.com/download). Es una aplicación aparte, fuera de Docker: se abre y se cierra como cualquier otra. No tiene costo y los datos no salen de tu computadora.
+
+```text
+Chat → asistente → Ollama (elige la herramienta y redacta)
+           └─────→ pasarela (autoriza, calcula y audita)
+```
+
+1. Instala Ollama y ábrelo.
+2. Descarga el modelo, una sola vez. Pesa unos 3.4 GB. En PowerShell: `ollama pull qwen3.5:4b`
+3. En el chat, cambia **Quién responde** a "IA real en esta computadora (Ollama)".
+
+El modelo ocupa entre 4 y 5 GB de memoria mientras se usa y se libera tras 10 minutos sin preguntas. Para liberarla antes: `ollama stop qwen3.5:4b`. Sin tarjeta gráfica, cada respuesta puede tardar un minuto o más. Si Ollama está cerrado, el chat lo avisa y puedes volver a la IA simulada.
+
+Un modelo pequeño se equivoca a veces: puede elegir otra herramienta o resumir de más. Los permisos, los cálculos y la aprobación no dependen de él. Compara siempre su texto con **Qué pasó por detrás**.
+
+Para usar otro modelo que admita herramientas, escribe en `.env` una línea como `OLLAMA_MODEL=qwen3.5:2b`, descárgalo y ejecuta `docker compose up -d`.
+
+En Linux, Ollama solo escucha en la propia máquina. Para que Docker lo alcance, arráncalo con `OLLAMA_HOST` apuntando a la interfaz de Docker.
 
 ## Conectar un cliente con IA real
 
@@ -119,7 +140,7 @@ mvn -f asistente/pom.xml test    # Java 21
 |---|---|
 | `backend` | Pasarela: Java 21, Spring Boot 3.5, SDK de MCP, Flyway |
 | `panel` | Panel y chat en Angular 17, montable en una intranet existente |
-| `asistente` | Servicio del chat: cliente MCP en Java 21, con una IA simulada y reemplazable |
+| `asistente` | Servicio del chat: cliente MCP en Java 21, con una IA simulada y otra local (Ollama) |
 | `mock-intranet` | API simulada de la mesa de servicios, Java 17 |
 | `db/init` | Cuentas de PostgreSQL con privilegio mínimo |
 | `docs` | Diseño y operación |
@@ -135,7 +156,7 @@ mvn -f asistente/pom.xml test    # Java 21
 
 ## Límites conocidos
 
-- La IA del chat es simulada y solo reconoce algunas preguntas. No demuestra cómo se comportaría un modelo real.
+- La IA simulada solo reconoce algunas preguntas. La IA local es pequeña, se probó con pocas preguntas y puede equivocarse.
 - Los umbrales de riesgo son ilustrativos. La SBS no fija un número.
 - Las iniciales, ingresos y deudas sí llegan al modelo. Usar datos reales con un modelo en la nube requiere aprobación de Legal y Cumplimiento.
 - Los nombres propios dentro de un texto libre no se detectan.

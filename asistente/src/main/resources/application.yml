@@ -1,2 +1,6 @@
 spring.application.name: asistente
 pasarela.url: ${PASARELA_URL:http://localhost:8080}
+ollama:                                  # IA local, opcional
+  url: ${OLLAMA_URL:http://localhost:11434}
+  model: ${OLLAMA_MODEL:qwen3.5:4b}
+  timeout: 180s                          # por respuesta del modelo; sin GPU puede tardar

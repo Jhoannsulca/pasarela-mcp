@@ -29,7 +29,7 @@ class SimulatedModelTest {
             "servicios_consultar_solicitud", "ti_estado_servicios", "ti_buscar_conocimiento");
 
     private UseTool use(String question) {
-        return (UseTool) model.next(new Turn(List.of(new Message("asistente", "Registré la solicitud " + REQUEST)), question, ALL, List.of()));
+        return (UseTool) model.next(new Turn("", List.of(new Message("asistente", "Registré la solicitud " + REQUEST)), question, ALL, List.of()));
     }
 
     @ParameterizedTest
@@ -57,20 +57,20 @@ class SimulatedModelTest {
             "NO_ENCONTRADO: No se encontró (traza x)|La pasarela rechazó la consulta. No se encontró (traza x)",
             "SERVICIO_NO_DISPONIBLE: No responde (traza x)|No responde (traza x)", "ERROR_INTERNO: Avisa a TI (traza x)|Avisa a TI (traza x)"})
     void distingueUnRechazoDeUnaFalla(String error, String expected) {
-        var decision = model.next(new Turn(List.of(), "¿Hay algún servicio caído?", ALL, List.of(new Observation("ti_estado_servicios", null, error))));
+        var decision = model.next(new Turn("", List.of(), "¿Hay algún servicio caído?", ALL, List.of(new Observation("ti_estado_servicios", Map.of(), null, error))));
         assertThat(((Answer) decision).text()).isEqualTo(expected);
     }
 
     @Test
     void noPideUnaHerramientaQueElRolNoTiene() {
-        var decision = model.next(new Turn(List.of(), "¿Qué tickets hay?", tools("riesgo_evaluar_reglas"), List.of()));
+        var decision = model.next(new Turn("", List.of(), "¿Qué tickets hay?", tools("riesgo_evaluar_reglas"), List.of()));
         assertThat(((Answer) decision).text()).contains("la pasarela no la ofrece a tu rol");
     }
 
     @Test
     void explicaUnRechazo() {
-        var error = new Observation("riesgo_evaluar_reglas", null, "NO_ENCONTRADO: No se encontró un registro con ese código (traza x)");
-        var decision = model.next(new Turn(List.of(), "S-0004", ALL, List.of(error)));
+        var error = new Observation("riesgo_evaluar_reglas", Map.of(), null, "NO_ENCONTRADO: No se encontró un registro con ese código (traza x)");
+        var decision = model.next(new Turn("", List.of(), "S-0004", ALL, List.of(error)));
         assertThat(((Answer) decision).text()).isEqualTo("La pasarela rechazó la consulta. No se encontró un registro con ese código (traza x)");
     }
 }

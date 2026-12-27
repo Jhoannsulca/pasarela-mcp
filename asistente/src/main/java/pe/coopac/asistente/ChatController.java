@@ -15,6 +15,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -33,7 +34,10 @@ class ChatController {
 
     record Line(@NotBlank String author, @NotNull @Size(max = 4000) String text) {}
 
-    record Question(@NotBlank @Size(max = 1000) String text, @NotNull @Size(max = 20) List<@Valid Line> history) {}
+    enum Engine { SIMULADA, OLLAMA }
+
+    /** Sin `engine` responde la IA simulada. */
+    record Question(@NotBlank @Size(max = 1000) String text, @NotNull @Size(max = 20) List<@Valid Line> history, Engine engine) {}
 
     record ToolName(String name, String title) {}
 
@@ -42,16 +46,24 @@ class ChatController {
 
     record Reply(String text, boolean simulated, List<ToolName> tools, List<Step> steps) {}
 
-    private final Model model;
+    private final SimulatedModel simulated;
+    private final OllamaModel ollama;
     private final GatewayClient gateway;
 
-    ChatController(Model model, GatewayClient gateway) {
-        this.model = model;
+    ChatController(SimulatedModel simulated, OllamaModel ollama, GatewayClient gateway) {
+        this.simulated = simulated;
+        this.ollama = ollama;
         this.gateway = gateway;
+    }
+
+    @GetMapping("/asistente-api/ollama")
+    OllamaModel.Status ollama() {
+        return ollama.status();
     }
 
     @PostMapping("/asistente-api/mensajes")
     Reply ask(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization, @Valid @RequestBody Question question) {
+        Model model = question.engine() == Engine.OLLAMA ? ollama : simulated;
         var history = question.history().stream().map(l -> new Model.Message(l.author(), l.text())).toList();
         try (var session = gateway.open(authorization)) {
             List<Model.Tool> tools = session.tools();
@@ -59,7 +71,17 @@ class ChatController {
             var steps = new ArrayList<Step>();
             var observations = new ArrayList<Model.Observation>();
             while (true) {
-                var decision = model.next(new Model.Turn(history, question.text(), tools, List.copyOf(observations)));
+                Model.Decision decision;
+                try {
+                    decision = model.next(new Model.Turn(session.instructions(), history, question.text(), tools, List.copyOf(observations)));
+                } catch (Model.UnavailableException e) {
+                    if (steps.isEmpty()) {
+                        throw e;
+                    }
+                    // Lo consultado ya ocurrió: se muestra, para que nadie repita, por ejemplo, la creación de un ticket.
+                    log.warn("El modelo falló después de consultar la pasarela", e);
+                    decision = new Model.Answer(e.getMessage() + " La pasarela sí respondió: mira abajo qué pasó por detrás.");
+                }
                 switch (decision) {
                     case Model.Answer answer -> {
                         return new Reply(answer.text(), model.simulated(), names, steps);
@@ -78,6 +100,12 @@ class ChatController {
                 }
             }
         }
+    }
+
+    @ExceptionHandler(Model.UnavailableException.class)
+    ProblemDetail unavailable(Model.UnavailableException e) {
+        log.warn("El modelo no está disponible", e);
+        return ProblemDetail.forStatusAndDetail(HttpStatus.SERVICE_UNAVAILABLE, e.getMessage());
     }
 
     @ExceptionHandler(RuntimeException.class)
