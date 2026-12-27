@@ -11,9 +11,11 @@ services:
     environment:
       OBJETIVO: ${OBJETIVO:-http://panel:8080}
       INFORMES: /informes
+      MANUAL: /manual.md
       CI: ${CI:-}
     volumes:
       - ./web:/web
+      - ../docs/manual.md:/manual.md:ro
       - web-modulos:/web/node_modules
       - ./informes:/informes
     command: sh -c "npm ci --no-audit --no-fund --loglevel=error && npx playwright test"
