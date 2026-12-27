@@ -68,7 +68,7 @@ Un resultado limpio no demuestra que un sistema sea seguro. Las herramientas no 
 | Las acciones de GitHub se usaban por etiqueta, que su autor puede cambiar | Semgrep | Fijadas a una versión exacta |
 | El panel reenviaba a la pasarela el nombre de servidor que escribe el visitante | Semgrep | Corregido |
 | La respuesta técnica del chat no se podía recorrer con el teclado | axe | Corregido |
-| Spring Boot 3.5 y Angular 17 ya no reciben parches abiertos | Trivy | **Pendiente.** Aceptado hasta el 31/03/2027 porque el proyecto no usa las funciones afectadas. La solución es cambiar de versión |
+| Spring Boot 3.5 y Angular 17 ya no recibían parches abiertos, con 20 fallas aceptadas por un tiempo | Trivy | Corregido al migrar a Spring Boot 4.2 y Angular 22. La lista de aceptadas quedó vacía |
 
 ZAP también informa con riesgo medio que `/actuator/health` es público. Es a propósito: Docker lo usa y solo responde si el servicio está vivo.
 

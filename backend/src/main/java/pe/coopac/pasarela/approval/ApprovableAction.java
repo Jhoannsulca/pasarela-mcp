@@ -1,7 +1,7 @@
 package pe.coopac.pasarela.approval;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import java.util.UUID;
+import tools.jackson.databind.JsonNode;
 
 /** Escritura que solo se ejecuta después de que otra persona la aprueba. */
 public interface ApprovableAction {

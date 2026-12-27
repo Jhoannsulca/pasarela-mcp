@@ -1,6 +1,5 @@
 package pe.coopac.pasarela.admin;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Max;
@@ -40,6 +39,7 @@ import pe.coopac.pasarela.audit.AuditLog.Event;
 import pe.coopac.pasarela.audit.AuditLog.Type;
 import pe.coopac.pasarela.config.CallerAuthentication;
 import pe.coopac.pasarela.gateway.ToolRegistry;
+import tools.jackson.databind.ObjectMapper;
 
 /** API del panel. Los roles por ruta están en SecurityConfig. Cada cambio se audita en la misma transacción. */
 @RestController

@@ -1,11 +1,5 @@
 package pe.coopac.pasarela.approval;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.annotation.JsonNaming;
-import com.fasterxml.jackson.databind.PropertyNamingStrategies;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -26,6 +20,12 @@ import pe.coopac.pasarela.audit.AuditLog.Type;
 import pe.coopac.pasarela.config.PasarelaProperties;
 import pe.coopac.pasarela.gateway.Caller;
 import pe.coopac.pasarela.gateway.PiiMasker;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.PropertyNamingStrategies;
+import tools.jackson.databind.annotation.JsonNaming;
+import tools.jackson.databind.node.JsonNodeFactory;
 
 @Service
 public class ApprovalService {
@@ -185,7 +185,7 @@ public class ApprovalService {
                     rs.getString("requested_by"), rs.getObject("requested_at", OffsetDateTime.class),
                     rs.getObject("expires_at", OffsetDateTime.class), rs.getString("status"), rs.getString("decided_by"),
                     rs.getObject("decided_at", OffsetDateTime.class), rs.getString("comment"), rs.getString("result_ref"));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SQLException("Argumentos ilegibles", e);
         }
     }

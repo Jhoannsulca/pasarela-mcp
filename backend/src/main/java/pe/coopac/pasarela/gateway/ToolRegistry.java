@@ -1,6 +1,5 @@
 package pe.coopac.pasarela.gateway;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.util.Collection;
 import java.util.HashSet;
@@ -16,6 +15,7 @@ import org.springframework.core.io.support.PathMatchingResourcePatternResolver;
 import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Component;
 import pe.coopac.pasarela.approval.ApprovableAction;
+import tools.jackson.databind.ObjectMapper;
 
 /** Lista cerrada de herramientas. Si contrato, código y base no coinciden, la aplicación no arranca. */
 @Component

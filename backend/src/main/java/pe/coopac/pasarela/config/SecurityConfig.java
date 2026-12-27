@@ -1,7 +1,5 @@
 package pe.coopac.pasarela.config;
 
-import java.util.List;
-import java.util.Map;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
@@ -10,8 +8,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RestController;
 
 @Configuration
 public class SecurityConfig {
@@ -33,26 +29,15 @@ public class SecurityConfig {
                         .requestMatchers("/api/**").hasRole("ADMIN_PASARELA")
                         .anyRequest().denyAll())
                 .oauth2ResourceServer(o -> o
+                        // RFC 9728: indica al cliente MCP qué proveedor de identidad usar.
+                        .protectedResourceMetadata(p -> p.protectedResourceMetadataCustomizer(m -> m
+                                .resource(properties.publicUrl() + "/mcp").authorizationServer(properties.identity().issuer())
+                                .tlsClientCertificateBoundAccessTokens(false)))
                         .jwt(j -> j.jwtAuthenticationConverter(jwt -> CallerAuthentication.from(jwt, properties.identity())))
                         .authenticationEntryPoint((request, response, error) -> {
                             response.setHeader("WWW-Authenticate", challenge);
                             response.setStatus(HttpStatus.UNAUTHORIZED.value());
                         }))
                 .build();
-    }
-
-    /** RFC 9728: indica al cliente MCP qué proveedor de identidad usar. */
-    @RestController
-    static class ResourceMetadata {
-        private final PasarelaProperties properties;
-
-        ResourceMetadata(PasarelaProperties properties) {
-            this.properties = properties;
-        }
-
-        @GetMapping({METADATA, METADATA + "/mcp"})
-        Map<String, Object> metadata() {
-            return Map.of("resource", properties.publicUrl() + "/mcp", "authorization_servers", List.of(properties.identity().issuer()));
-        }
     }
 }

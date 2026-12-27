@@ -1,8 +1,5 @@
 package pe.coopac.pasarela.audit;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.core.JsonProcessingException;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.OffsetDateTime;
@@ -14,6 +11,9 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import pe.coopac.pasarela.gateway.Caller;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Escribe y lee la auditoría. El número, la hora y el hash los pone PostgreSQL. */
 @Service
@@ -84,7 +84,7 @@ public class AuditLog {
             return new Row(rs.getLong("id"), rs.getObject("occurred_at", OffsetDateTime.class), rs.getObject("trace_id", UUID.class),
                     rs.getString("actor"), rs.getString("roles"), rs.getString("event_type"), rs.getString("tool"), rs.getString("reason"),
                     json.readTree(rs.getString("details")), rs.getObject("duration_ms", Integer.class), rs.getString("hash_hex"));
-        } catch (JsonProcessingException e) {
+        } catch (JacksonException e) {
             throw new SQLException("Detalle de auditoría ilegible", e);
         }
     }

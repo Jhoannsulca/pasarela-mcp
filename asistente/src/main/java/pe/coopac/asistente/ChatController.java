@@ -1,6 +1,5 @@
 package pe.coopac.asistente;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import io.modelcontextprotocol.client.transport.McpHttpClientTransportAuthorizationException;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -21,6 +20,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Une el chat, el modelo y la pasarela. No tiene permisos propios ni valida el token: lo reenvía, y es la

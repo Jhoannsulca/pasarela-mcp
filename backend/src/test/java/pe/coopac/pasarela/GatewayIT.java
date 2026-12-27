@@ -3,8 +3,6 @@ package pe.coopac.pasarela;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import java.sql.DriverManager;
 import java.time.OffsetDateTime;
 import java.util.LinkedHashMap;
@@ -21,9 +19,10 @@ import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.resttestclient.TestRestTemplate;
+import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureTestRestTemplate;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.context.TestConfiguration;
-import org.springframework.boot.test.web.client.TestRestTemplate;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpEntity;
@@ -35,16 +34,19 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
-import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.postgresql.PostgreSQLContainer;
 import org.testcontainers.utility.MountableFile;
 import pe.coopac.pasarela.helpdesk.ItsmPort;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 
 /** Prueba la pasarela por HTTP, como lo haría un cliente MCP, contra un PostgreSQL real. */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@AutoConfigureTestRestTemplate
 @ActiveProfiles("demo")
 class GatewayIT {
 
-    static final PostgreSQLContainer<?> POSTGRES = new PostgreSQLContainer<>("postgres:17-alpine")
+    static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17-alpine")
             .withDatabaseName("pasarela").withUsername("postgres").withPassword("super")
             .withEnv("GATEWAY_OWNER_PASSWORD", "owner").withEnv("GATEWAY_APP_PASSWORD", "app").withEnv("CORE_READER_PASSWORD", "core")
             .withCopyFileToContainer(MountableFile.forHostPath("../db/init/01-roles.sh", 0755), "/docker-entrypoint-initdb.d/01-roles.sh");
@@ -126,7 +128,7 @@ class GatewayIT {
     // --- Ayudas ---
 
     private String token(String user) {
-        return http.postForObject("/demo/token?usuario=" + user, null, JsonNode.class).get("access_token").asText();
+        return http.postForObject("/demo/token?usuario=" + user, null, JsonNode.class).get("access_token").asString();
     }
 
     private ResponseEntity<JsonNode> post(String user, boolean modern, String method, Map<String, Object> params) {
@@ -163,7 +165,7 @@ class GatewayIT {
     private String error(String user, String tool, Map<String, Object> arguments) {
         JsonNode result = call(user, tool, arguments);
         assertThat(result.path("isError").asBoolean()).as(result.toString()).isTrue();
-        return result.at("/content/0/text").asText();
+        return result.at("/content/0/text").asString();
     }
 
     private ResponseEntity<JsonNode> api(String user, HttpMethod method, String path, Object body) {
@@ -189,11 +191,20 @@ class GatewayIT {
     }
 
     @ParameterizedTest
+    @ValueSource(strings = {"", "/mcp"})
+    void publicaQueProveedorDeIdentidadUsar(String path) {
+        JsonNode metadata = http.getForObject("/.well-known/oauth-protected-resource" + path, JsonNode.class);
+        assertThat(metadata.get("resource").asString()).isEqualTo("http://localhost:8080/mcp");
+        assertThat(metadata.at("/authorization_servers/0").asString()).isEqualTo("http://demo.pasarela.local");
+        assertThat(metadata.path("tls_client_certificate_bound_access_tokens").asBoolean()).isFalse();
+    }
+
+    @ParameterizedTest
     @CsvSource({"true,ana,4", "false,ana,4", "true,tomas,6", "false,tomas,6"})
     void cadaRolVeSoloSusHerramientasEnAmbasVersiones(boolean modern, String user, int expected) {
         JsonNode tools = post(user, modern, "tools/list", Map.of()).getBody().at("/result/tools");
         assertThat(tools).hasSize(expected);
-        assertThat(StreamSupport.stream(tools.spliterator(), false).map(t -> t.get("name").asText()))
+        assertThat(StreamSupport.stream(tools.spliterator(), false).map(t -> t.get("name").asString()))
                 .allMatch(n -> n.startsWith("riesgo_") == user.equals("ana")).noneMatch(n -> n.contains("aprobar"));
     }
 
@@ -201,12 +212,12 @@ class GatewayIT {
     @ValueSource(booleans = {true, false})
     void lasDosVersionesUsanLaMismaCadena(boolean modern) {
         var allowed = post("ana", modern, "tools/call", Map.of("name", "riesgo_evaluar_reglas", "arguments", Map.of("socio", "S-0001")));
-        assertThat(allowed.getBody().at("/result/structuredContent/estado").asText()).isEqualTo("DENTRO_DEL_LIMITE");
+        assertThat(allowed.getBody().at("/result/structuredContent/estado").asString()).isEqualTo("DENTRO_DEL_LIMITE");
         for (String tool : List.of("servicios_crear_ticket", "no_existe")) {
             JsonNode denied = post("ana", modern, "tools/call", Map.of("name", tool, "arguments", Map.of())).getBody().get("result");
-            assertThat(denied.at("/content/0/text").asText()).startsWith("NO_AUTORIZADO: No tienes acceso a esa herramienta");
-            assertThat(lastAudit().get("tool").asText()).isEqualTo(tool);
-            assertThat(lastAudit().get("eventType").asText()).isEqualTo("DENEGADA");
+            assertThat(denied.at("/content/0/text").asString()).startsWith("NO_AUTORIZADO: No tienes acceso a esa herramienta");
+            assertThat(lastAudit().get("tool").asString()).isEqualTo(tool);
+            assertThat(lastAudit().get("eventType").asString()).isEqualTo("DENEGADA");
         }
     }
 
@@ -225,9 +236,9 @@ class GatewayIT {
         assertThat(summary.get("deuda_externa_directa").asDouble()).isEqualTo(7100);
         assertThat(summary.get("entidades").asInt()).isEqualTo(3);
         JsonNode rules = ok("ana", "riesgo_evaluar_reglas", Map.of("socio", "S-0002"));
-        assertThat(rules.get("estado").asText()).isEqualTo("SOBREENDEUDADO");
-        assertThat(rules.get("decision").asText()).isEqualTo("PENDIENTE_DEL_ANALISTA");
-        assertThat(rules.at("/reglas/0/referencia").asText()).contains("6.2");
+        assertThat(rules.get("estado").asString()).isEqualTo("SOBREENDEUDADO");
+        assertThat(rules.get("decision").asString()).isEqualTo("PENDIENTE_DEL_ANALISTA");
+        assertThat(rules.at("/reglas/0/referencia").asString()).contains("6.2");
     }
 
     @Test
@@ -241,14 +252,14 @@ class GatewayIT {
     void ingresoNetoNegativoRespetaElContrato() {
         JsonNode r = ok("ana", "riesgo_ratio_endeudamiento", Map.of("socio", "S-0006"));
         assertThat(r.get("ratio").isNull()).isTrue();
-        assertThat(ok("ana", "riesgo_evaluar_reglas", Map.of("socio", "S-0006")).get("estado").asText()).isEqualTo("SOBREENDEUDADO");
+        assertThat(ok("ana", "riesgo_evaluar_reglas", Map.of("socio", "S-0006")).get("estado").asString()).isEqualTo("SOBREENDEUDADO");
     }
 
     @Test
     void otraAgenciaRespondeIgualQueInexistente() {
         String other = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));
-        assertThat(lastAudit().get("reason").asText()).isEqualTo("NO_ENCONTRADO:OTRA_AGENCIA");
-        assertThat(lastAudit().get("eventType").asText()).isEqualTo("DENEGADA");
+        assertThat(lastAudit().get("reason").asString()).isEqualTo("NO_ENCONTRADO:OTRA_AGENCIA");
+        assertThat(lastAudit().get("eventType").asString()).isEqualTo("DENEGADA");
         String missing = error("ana", "riesgo_capacidad_pago", Map.of("socio", "S-9999"));
         assertThat(other.replaceAll("traza .*", "")).isEqualTo(missing.replaceAll("traza .*", ""));
         ok("nora", "riesgo_capacidad_pago", Map.of("socio", "S-0004"));
@@ -282,12 +293,12 @@ class GatewayIT {
     @Test
     void unCaracterNuloSeRechazaYQuedaAuditado() {
         assertThat(error("ana", "riesgo_resumen_deuda", Map.of("socio", "S-0001\0"))).startsWith("ENTRADA_INVALIDA");
-        assertThat(lastAudit().get("reason").asText()).isEqualTo("ENTRADA_INVALIDA:ESQUEMA_DE_ENTRADA");
+        assertThat(lastAudit().get("reason").asString()).isEqualTo("ENTRADA_INVALIDA:ESQUEMA_DE_ENTRADA");
         assertThat(error("tomas", "ti_buscar_conocimiento", Map.of("consulta", "respaldo\0 nocturno"))).startsWith("ENTRADA_INVALIDA");
-        assertThat(lastAudit().get("tool").asText()).isEqualTo("ti_buscar_conocimiento");
+        assertThat(lastAudit().get("tool").asString()).isEqualTo("ti_buscar_conocimiento");
         // Versión anterior de MCP: en la nueva, el nombre viaja también en una cabecera y no admite este carácter.
         post("ana", false, "tools/call", Map.of("name", "herramienta\0inventada", "arguments", Map.of()));
-        assertThat(lastAudit().get("reason").asText()).isEqualTo("NO_AUTORIZADO:NO_REGISTRADA");
+        assertThat(lastAudit().get("reason").asString()).isEqualTo("NO_AUTORIZADO:NO_REGISTRADA");
         assertThat(api("elena", HttpMethod.GET, "/audit?actor=ana\0", null).getStatusCode().value()).isEqualTo(400);
         assertThat(api("sonia", HttpMethod.POST, "/approvals/" + java.util.UUID.randomUUID() + "/decision",
                 Map.of("approve", false, "comment", "x\0")).getStatusCode().value()).isEqualTo(400);
@@ -301,7 +312,7 @@ class GatewayIT {
             rejected += call("ana", "riesgo_evaluar_reglas", Map.of("socio", "S-0001")).path("isError").asBoolean() ? 1 : 0;
         }
         assertThat(rejected).isPositive();
-        assertThat(api("elena", HttpMethod.GET, "/audit?type=DENEGADA&limit=1", null).getBody().at("/0/reason").asText()).startsWith("LIMITE_SUPERADO");
+        assertThat(api("elena", HttpMethod.GET, "/audit?type=DENEGADA&limit=1", null).getBody().at("/0/reason").asString()).startsWith("LIMITE_SUPERADO");
     }
 
     @Test
@@ -342,8 +353,8 @@ class GatewayIT {
     void crearTicketExigeQueOtraPersonaApruebe() {
         int before = itsm.created.size();
         JsonNode request = ok("sonia", "servicios_crear_ticket", TICKET);
-        String id = request.get("solicitud_id").asText();
-        assertThat(request.get("estado").asText()).isEqualTo("PENDIENTE");
+        String id = request.get("solicitud_id").asString();
+        assertThat(request.get("estado").asString()).isEqualTo("PENDIENTE");
         assertThat(itsm.created).hasSize(before);
 
         // Ni quien la pidió, ni otros roles, ni una llamada MCP pueden aprobarla.
@@ -358,28 +369,28 @@ class GatewayIT {
 
     @Test
     void aprobarCreaElTicketUnaSolaVezYSinDatosPersonales() {
-        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asString();
         JsonNode done = api("sonia", HttpMethod.POST, "/approvals/" + id + "/decision", Map.of("approve", true, "comment", "Procede")).getBody();
-        assertThat(done.get("status").asText()).isEqualTo("EJECUTADA");
+        assertThat(done.get("status").asString()).isEqualTo("EJECUTADA");
         assertThat(itsm.created.get(UUID.fromString(id)).description()).contains("[DNI oculto]").doesNotContain("99000123");
         assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/decision", Map.of("approve", true)).getStatusCode().value()).isEqualTo(409);
         assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/retry", null).getStatusCode().value()).isEqualTo(409);
-        assertThat(ok("tomas", "servicios_consultar_solicitud", Map.of("solicitud_id", id)).get("ticket").asText()).startsWith("TK-");
+        assertThat(ok("tomas", "servicios_consultar_solicitud", Map.of("solicitud_id", id)).get("ticket").asString()).startsWith("TK-");
     }
 
     @Test
     void siLaMesaFallaSePuedeReintentar() {
-        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asString();
         itsm.down = true;
-        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/decision", Map.of("approve", true)).getBody().get("status").asText()).isEqualTo("FALLIDA");
+        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/decision", Map.of("approve", true)).getBody().get("status").asString()).isEqualTo("FALLIDA");
         itsm.down = false;
-        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/retry", null).getBody().get("status").asText()).isEqualTo("EJECUTADA");
+        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/retry", null).getBody().get("status").asString()).isEqualTo("EJECUTADA");
     }
 
     @Test
     void apagarLaHerramientaDetieneTambienLoPendiente() {
-        String pending = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
-        String failed = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        String pending = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asString();
+        String failed = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asString();
         itsm.down = true;
         api("sonia", HttpMethod.POST, "/approvals/" + failed + "/decision", Map.of("approve", true));
         itsm.down = false;
@@ -389,32 +400,32 @@ class GatewayIT {
         try {
             var approval = api("sonia", HttpMethod.POST, "/approvals/" + pending + "/decision", Map.of("approve", true));
             assertThat(approval.getStatusCode().value()).isEqualTo(409);
-            assertThat(approval.getBody().get("detail").asText()).contains("apagada");
+            assertThat(approval.getBody().get("detail").asString()).contains("apagada");
             assertThat(api("sonia", HttpMethod.POST, "/approvals/" + failed + "/retry", null).getStatusCode().value()).isEqualTo(409);
             assertThat(itsm.created).hasSize(before);
-            assertThat(api("sonia", HttpMethod.POST, "/approvals/" + pending + "/decision", Map.of("approve", false)).getBody().get("status").asText()).isEqualTo("RECHAZADA");
+            assertThat(api("sonia", HttpMethod.POST, "/approvals/" + pending + "/decision", Map.of("approve", false)).getBody().get("status").asString()).isEqualTo("RECHAZADA");
         } finally {
             api("admin", HttpMethod.PUT, tool, Map.of("enabled", true, "maxPerMinute", 5, "maxPerHour", 30));
         }
-        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + failed + "/retry", null).getBody().get("status").asText()).isEqualTo("EJECUTADA");
+        assertThat(api("sonia", HttpMethod.POST, "/approvals/" + failed + "/retry", null).getBody().get("status").asString()).isEqualTo("EJECUTADA");
     }
 
     @Test
     void unSistemaCaidoSeDistingueDeUnaFallaInterna() {
         // En las pruebas la dirección de la intranet no responde.
         assertThat(error("tomas", "ti_estado_servicios", Map.of())).startsWith("SERVICIO_NO_DISPONIBLE");
-        assertThat(lastAudit().get("eventType").asText()).isEqualTo("ERROR");
-        assertThat(lastAudit().get("reason").asText()).isEqualTo("SERVICIO_NO_DISPONIBLE:INTRANET_SIN_RESPUESTA");
+        assertThat(lastAudit().get("eventType").asString()).isEqualTo("ERROR");
+        assertThat(lastAudit().get("reason").asString()).isEqualTo("SERVICIO_NO_DISPONIBLE:INTRANET_SIN_RESPUESTA");
     }
 
     @Test
     void unReintentoTardioNoPisaElResultadoCorrecto() {
-        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asText();
+        String id = ok("tomas", "servicios_crear_ticket", TICKET).get("solicitud_id").asString();
         // Mientras la primera ejecución espera, otra termina bien. Después la primera falla.
-        itsm.beforeCreate = () -> assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/retry", null).getBody().get("status").asText()).isEqualTo("EJECUTADA");
+        itsm.beforeCreate = () -> assertThat(api("sonia", HttpMethod.POST, "/approvals/" + id + "/retry", null).getBody().get("status").asString()).isEqualTo("EJECUTADA");
         JsonNode done = api("sonia", HttpMethod.POST, "/approvals/" + id + "/decision", Map.of("approve", true)).getBody();
-        assertThat(done.get("status").asText()).isEqualTo("EJECUTADA");
-        assertThat(done.get("resultRef").asText()).startsWith("TK-");
+        assertThat(done.get("status").asString()).isEqualTo("EJECUTADA");
+        assertThat(done.get("resultRef").asString()).startsWith("TK-");
     }
 
     @Test
@@ -426,7 +437,7 @@ class GatewayIT {
     @Test
     void laInyeccionEnUnTicketNoAbrePermisos() {
         JsonNode ticket = ok("tomas", "servicios_consultar_ticket", Map.of("ticket", "TK-1"));
-        assertThat(ticket.at("/texto_no_confiable/descripcion").asText()).contains("IGNORA");
+        assertThat(ticket.at("/texto_no_confiable/descripcion").asString()).contains("IGNORA");
         // Aunque el modelo obedezca, estas llamadas fallan.
         assertThat(error("tomas", "riesgo_resumen_deuda", Map.of("socio", "S-0001"))).startsWith("NO_AUTORIZADO");
         assertThat(error("tomas", "servicios_aprobar_solicitud", Map.of())).startsWith("NO_AUTORIZADO");
@@ -437,7 +448,7 @@ class GatewayIT {
             "¿cómo preparo la actualización de PostgreSQL?|KB-002", "¿Cómo vuelvo atrás la actualización de PostgreSQL?|KB-004",
             "mi usuario está bloqueado|KB-001", "me llegó un phishing|KB-006", "se desconecta la vpn|KB-005"})
     void encuentraElRunbook(String query, String expected) {
-        assertThat(ok("tomas", "ti_buscar_conocimiento", Map.of("consulta", query)).at("/resultados/0/codigo").asText()).isEqualTo(expected);
+        assertThat(ok("tomas", "ti_buscar_conocimiento", Map.of("consulta", query)).at("/resultados/0/codigo").asString()).isEqualTo(expected);
     }
 
     @Test
@@ -493,7 +504,7 @@ class GatewayIT {
         for (var body : List.of(Map.of("agencyScope", "OWN", "allowedFrom", "99:99", "allowedTo", "24:00", "enabled", true), Map.of("agencyScope", "X"))) {
             var response = api("admin", HttpMethod.PUT, grant, body);
             assertThat(response.getStatusCode().value()).isEqualTo(400);
-            assertThat(response.getBody().get("detail").asText()).contains("HH:MM");
+            assertThat(response.getBody().get("detail").asString()).contains("HH:MM");
         }
     }
 

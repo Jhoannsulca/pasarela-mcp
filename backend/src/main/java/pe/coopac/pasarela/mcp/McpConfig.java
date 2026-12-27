@@ -1,11 +1,8 @@
 package pe.coopac.pasarela.mcp;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import io.modelcontextprotocol.common.McpTransportContext;
 import io.modelcontextprotocol.json.McpJsonMapper;
-import io.modelcontextprotocol.json.jackson2.JacksonMcpJsonMapper;
+import io.modelcontextprotocol.json.jackson3.JacksonMcpJsonMapper;
 import io.modelcontextprotocol.json.schema.JsonSchemaValidator;
 import io.modelcontextprotocol.modern.McpSchema.CacheScope;
 import io.modelcontextprotocol.modern.server.McpRequestContext;
@@ -40,6 +37,10 @@ import pe.coopac.pasarela.gateway.ToolGateway.Outcome;
 import pe.coopac.pasarela.gateway.ToolManifest;
 import pe.coopac.pasarela.gateway.ToolRegistry;
 import reactor.core.publisher.Mono;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Publica `/mcp` para la especificación 2026-07-28 y para las anteriores. Ambas llegan a ToolGateway, que valida,
@@ -70,7 +71,7 @@ class McpConfig {
     McpConfig(ToolGateway gateway, ObjectMapper json, PasarelaProperties properties) {
         this.gateway = gateway;
         this.json = json;
-        this.mcpJson = new JacksonMcpJsonMapper(new ObjectMapper());
+        this.mcpJson = new JacksonMcpJsonMapper(new JsonMapper());
         this.origins = DefaultServerTransportSecurityValidator.builder().allowedOrigins(properties.allowedOrigins()).build();
     }
 
@@ -173,7 +174,7 @@ class McpConfig {
     private McpSchema.JSONRPCResponse legacyCall(McpTransportContext ctx, McpSchema.JSONRPCRequest request) {
         JsonNode params = json.valueToTree(request.params());
         Map<String, Object> arguments = params.path("arguments").isObject() ? map(params.get("arguments")) : Map.of();
-        Outcome outcome = gateway.call(caller(ctx), params.path("name").asText(""), arguments);
+        Outcome outcome = gateway.call(caller(ctx), params.path("name").asString(""), arguments);
         boolean failed = outcome.error() != null;
         String text = failed ? outcome.error() : outcome.content().toString();
         var result = new McpSchema.CallToolResult(List.of(McpSchema.TextContent.builder(text).build()), failed,
