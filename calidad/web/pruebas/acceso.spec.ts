@@ -37,6 +37,14 @@ test('salir borra la sesión', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Auditoría' })).toHaveCount(0);
 });
 
+test('si la sesión vence, la entrada lo explica', async ({ page }) => {
+  await entrar(page, 'elena');
+  await page.route('**/api/audit?**', ruta => ruta.fulfill({ status: 401 }));
+  await page.getByRole('button', { name: 'Filtrar' }).click();
+  await expect(page.getByText('Tu sesión venció. Vuelve a entrar.')).toBeVisible();
+  await expect(page.locator('button.person')).toHaveCount(7);
+});
+
 test('el token no queda guardado en el navegador', async ({ page, context }) => {
   await entrar(page, 'ana');
   const guardado = await page.evaluate(() => JSON.stringify([{ ...localStorage }, { ...sessionStorage }]));

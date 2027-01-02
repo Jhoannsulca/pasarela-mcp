@@ -5,6 +5,8 @@ export interface PasarelaIdentity {
   token(): string | null;
   /** Roles de la pasarela: ADMIN_PASARELA, AUDITOR, SUPERVISOR_TI... Solo ordenan la vista; decide el backend. */
   roles(): string[];
+  /** Identificador de la persona, el mismo que registra la auditoría. Opcional: sin él, el panel no puede anticipar que una solicitud es propia. */
+  name?(): string | null;
   /** El backend rechazó el token. */
   expired(): void;
 }

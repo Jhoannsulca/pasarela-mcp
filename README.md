@@ -9,6 +9,8 @@ Un asistente de IA puede consultar sistemas internos de una cooperativa de ahorr
 
 **[Leer el manual de uso](docs/manual.md)**, por rol y con capturas, sin instalar nada.
 
+![Entrada de la demostración](docs/img/entrada.png)
+
 ![Aprobaciones en el panel](docs/img/aprobaciones.png)
 
 ## Qué resuelve

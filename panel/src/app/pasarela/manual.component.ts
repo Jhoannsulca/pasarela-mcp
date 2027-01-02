@@ -25,7 +25,7 @@ import { PASARELA_IDENTITY } from './identity';
         <ol>
           <li>Escribe la pregunta con el código del socio: "Evalúa al socio S-0002".</li>
           <li>Para probar una cuota nueva: "¿Y si S-0001 toma una cuota de 500?".</li>
-          <li>Abre <strong>Qué pasó por detrás</strong> para ver los datos exactos que respondió la pasarela.</li>
+          <li>Compara el texto con el cuadro de datos de la pasarela. En <strong>Qué pasó por detrás</strong> está la respuesta exacta.</li>
           <li>Decide tú. El resultado siempre queda pendiente del analista.</li>
         </ol>
         <p>Un analista solo ve socios de su agencia. Si el socio es de otra, la respuesta es la misma que si no existiera.</p>
@@ -51,15 +51,15 @@ import { PASARELA_IDENTITY } from './identity';
           <li>Agrega un comentario si ayuda a entender tu decisión.</li>
           <li>Elige <strong>Aprobar y crear</strong> o <strong>Rechazar</strong>.</li>
         </ol>
-        <p>No puedes aprobar lo que tú pediste. Una solicitud vence a las 24 horas. Si queda FALLIDA, el otro sistema no respondió: usa <strong>Reintentar</strong>.</p>
+        <p>No puedes aprobar lo que tú pediste. Una solicitud vence a las 24 horas. Si queda Fallida, el otro sistema no respondió: usa <strong>Reintentar</strong>.</p>
       </details>
 
       <details [open]="has('AUDITOR')">
         <summary>Revisar la auditoría</summary>
         <p>Para auditoría y administración, desde <strong>Auditoría</strong>.</p>
         <ol>
-          <li>Filtra por persona, tipo de evento o código de traza. La traza une todos los eventos de una misma llamada.</li>
-          <li>Busca DENEGADA para ver los intentos rechazados y su motivo.</li>
+          <li>Filtra por persona, tipo de evento o código de traza. La traza une todos los eventos de una misma llamada: pulsa su código en la tabla para verlos juntos.</li>
+          <li>Elige Denegada para ver los intentos rechazados y su motivo.</li>
           <li>Pulsa <strong>Verificar cadena</strong>. Si alguien alteró un evento, indica desde cuál.</li>
         </ol>
         <p>Auditoría también puede ver Herramientas y Políticas, sin cambiarlas.</p>
@@ -69,7 +69,7 @@ import { PASARELA_IDENTITY } from './identity';
         <summary>Administrar herramientas y políticas</summary>
         <p>Para la administración de la pasarela.</p>
         <ol>
-          <li>En <strong>Herramientas</strong>, desmarca Encendida y pulsa <strong>Guardar</strong> para retirar una de inmediato. Ahí también se cambian los límites de uso.</li>
+          <li>En <strong>Herramientas</strong>, apaga Encendida y pulsa <strong>Guardar</strong> para retirar una de inmediato. Ahí también se cambian los límites de uso. <strong>Guardar</strong> y <strong>Deshacer</strong> aparecen cuando la fila tiene un cambio.</li>
           <li>En <strong>Políticas</strong>, define qué rol usa cada herramienta, en qué horario y para qué agencias.</li>
           <li>Las reglas de riesgo de la demostración son ilustrativas. En uso real, las aprueba el Consejo de Administración.</li>
         </ol>
@@ -84,7 +84,7 @@ import { PASARELA_IDENTITY } from './identity';
           <dt>No encuentra a un socio que existe</dt><dd>Puede ser de otra agencia. Auditoría puede ver el motivo real.</dd>
           <dt>No me deja consultar</dt><dd>Hay un horario por rol y un máximo de consultas por minuto. Espera un momento o consulta a la administración.</dd>
           <dt>"No hay conexión con la pasarela"</dt><dd>Comprueba que Docker esté abierto y que los servicios estén encendidos.</dd>
-          <dt>La IA dice algo raro</dt><dd>Compárala con Qué pasó por detrás. El dato válido es el de la pasarela.</dd>
+          <dt>La IA dice algo raro</dt><dd>Compárala con el cuadro de datos y con Qué pasó por detrás. El dato válido es el de la pasarela.</dd>
         </dl>
       </details>
     </section>`,
