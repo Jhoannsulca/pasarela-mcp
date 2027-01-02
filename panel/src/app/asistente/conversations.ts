@@ -20,6 +20,8 @@ export class Conversations {
     this.all.update(all => ({ ...all, [person]: [...(all[person] ?? []), message] }));
   }
 
+  clear(person: string) { this.all.update(all => ({ ...all, [person]: [] })); }
+
   ask(text: string, previous: Message[]) {
     const history = previous.slice(-20).map(m => ({ author: m.author, text: m.text.slice(0, 4000) }));
     return this.http.post<Reply>('/asistente-api/mensajes', { text, history, engine: this.engine() },

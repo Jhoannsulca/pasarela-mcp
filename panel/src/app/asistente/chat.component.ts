@@ -1,11 +1,13 @@
 import { JsonPipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, ElementRef, afterNextRender, Injector, computed, inject, signal, viewChild } from '@angular/core';
+import { Component, ElementRef, afterNextRender, Injector, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { finalize } from 'rxjs';
+import { Subscription, finalize } from 'rxjs';
 import { DemoSession } from '../demo/demo-session';
 import { explain } from '../pasarela/api';
-import { Conversations, Engine, OllamaStatus, Step } from './conversations';
+import { IconComponent } from '../pasarela/ui';
+import { Conversations, Engine, Message, OllamaStatus, Step } from './conversations';
+import { ResultComponent } from './result.component';
 
 const CREDIT = ['Evalúa al socio S-0002', '¿Y si S-0001 toma una cuota de 500?', '¿Cuánto debe el socio S-0007?', 'Evalúa al socio S-0004', '¿Qué tickets hay abiertos?'];
 const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo vuelvo atrás la actualización de PostgreSQL?', 'Resume el ticket TK-1005', 'Crea un ticket porque falló el respaldo nocturno', '¿Ya se creó?'];
@@ -13,32 +15,38 @@ const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo vuelvo atrás la actu
 /** Chat de ejemplo. Muestra cómo usaría la pasarela alguien desde la intranet y qué ocurre en cada paso. */
 @Component({
   standalone: true,
-  imports: [FormsModule, JsonPipe],
+  imports: [FormsModule, IconComponent, JsonPipe, ResultComponent],
   template: `
     <section class="chat">
-      <h1>Asistente</h1>
-      <div class="actions">
-        <label for="engine">Quién responde</label>
-        <select id="engine" name="engine" [ngModel]="engine()" (ngModelChange)="choose($event)" [disabled]="busy()">
-          <option value="SIMULADA">IA simulada</option>
-          <option value="OLLAMA">IA real en esta computadora (Ollama)</option>
-        </select>
-      </div>
+      <header class="page">
+        <div><h1>Asistente</h1><p class="lead">Pregunta con tus palabras. Solo verás lo que tu rol permite.</p></div>
+        <div class="engine">
+          <label for="engine">Quién responde</label>
+          <select id="engine" name="engine" [ngModel]="engine()" (ngModelChange)="choose($event)" [disabled]="busy()">
+            <option value="SIMULADA">IA simulada</option>
+            <option value="OLLAMA">IA real en esta computadora (Ollama)</option>
+          </select>
+          @if (messages().length) { <button type="button" class="secondary" [disabled]="busy()" (click)="restart()"><app-icon name="plus" />Nueva conversación</button> }
+        </div>
+      </header>
       @if (engine() === 'SIMULADA') {
-        <p class="message"><strong>IA simulada.</strong> Responde con reglas fijas, sin costo y sin internet. Las llamadas a la pasarela, los permisos y la auditoría funcionan de verdad, con datos ficticios.</p>
+        @if (!messages().length) {
+          <p class="message"><strong>IA simulada.</strong> Responde con reglas fijas, sin costo y sin internet. Las llamadas a la pasarela, los permisos y la auditoría funcionan de verdad, con datos ficticios.</p>
+        }
       } @else { @if (ollama(); as o) {
         @if (o.ready) {
-          <p class="message"><strong>IA real: {{ o.model }}.</strong> Corre en tu computadora, sin costo. Puede tardar un minuto o más, y puede equivocarse: compara su texto con lo que respondió la pasarela.</p>
+          <p class="message"><strong>IA real: {{ o.model }}.</strong> Corre en tu computadora, sin costo. Puede tardar un minuto o más, y puede equivocarse: compara su texto con los datos de la pasarela.</p>
         } @else {
-          <p class="message" role="status"><strong>La IA real no está lista.</strong> {{ o.detail }} <button class="secondary" (click)="check()">Comprobar otra vez</button></p>
+          <p class="message warn" role="status"><strong>La IA real no está lista.</strong> {{ o.detail }} <button type="button" class="secondary" (click)="check()">Comprobar otra vez</button></p>
         }
       } @else { <p class="message">Buscando Ollama…</p> } }
 
-      <div aria-live="polite">
+      <div class="thread" aria-live="polite">
         @for (m of messages(); track $index) {
           <div class="bubble" [class.mine]="m.author === 'persona'">{{ m.text }}</div>
           @if (m.reply; as r) {
-            <details>
+            @for (s of r.steps; track $index) { <app-result [step]="s" /> }
+            <details class="behind">
               <summary>Qué pasó por detrás{{ r.steps.length ? '' : ' (no se consultó ningún dato)' }}</summary>
               <ol>
                 <li>El asistente se conectó a la pasarela por MCP con tu identidad y pidió la lista de herramientas. Tu rol ve {{ r.tools.length }}:
@@ -57,24 +65,35 @@ const SUPPORT = ['¿Hay algún servicio caído?', '¿Cómo vuelvo atrás la actu
             </details>
           }
         }
-        @if (busy()) { <p class="lead">{{ engine() === 'OLLAMA' ? 'La IA está pensando en tu computadora. Puede tardar un minuto o más…' : 'Consultando…' }}</p> }
+        @if (busy()) {
+          <div class="thinking"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span>{{ engine() === 'OLLAMA' ? 'La IA está pensando en tu computadora. Puede tardar un minuto o más.' : 'Consultando la pasarela…' }}</span>
+            @if (engine() === 'OLLAMA') { <button type="button" class="ghost" (click)="stop()">Dejar de esperar</button> }</div>
+        }
       </div>
-      @if (error()) { <p class="message" role="alert">{{ error() }}</p> }
+      @if (error()) {
+        <div class="message bad"><p role="alert">{{ error() }}</p>
+          @if (failed()) { <button type="button" class="secondary" (click)="retry()">Volver a intentar</button> }</div>
+      }
 
-      <div class="examples">
-        @for (e of examples; track e) { <button class="secondary" [disabled]="busy()" (click)="send(e)">{{ e }}</button> }
+      <div class="composer" [class.fresh]="!messages().length">
+        @if (!messages().length) { <h2>Prueba con una de estas preguntas</h2> }
+        <div class="examples">
+          @for (e of examples; track e) { <button type="button" class="secondary" [disabled]="busy()" (click)="send(e)">{{ e }}</button> }
+        </div>
+        <form (ngSubmit)="send(draft)">
+          <input name="draft" maxlength="1000" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta" [(ngModel)]="draft">
+          <button [disabled]="busy()">Enviar</button>
+        </form>
       </div>
-      <form class="actions" (ngSubmit)="send(draft)" #end>
-        <input name="draft" class="grow" maxlength="1000" autocomplete="off" placeholder="Escribe tu pregunta" aria-label="Tu pregunta" [(ngModel)]="draft">
-        <button [disabled]="busy()">Enviar</button>
-      </form>
     </section>`,
 })
 export class ChatComponent {
   private readonly conversations = inject(Conversations);
   private readonly session = inject(DemoSession);
   private readonly injector = inject(Injector);
-  private readonly end = viewChild.required<ElementRef<HTMLElement>>('end');
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private running?: Subscription;
   private readonly person = this.session.user()!.usuario;
   readonly examples = ['ANALISTA_CREDITO', 'JEFE_RIESGOS'].includes(this.session.user()!.rol) ? CREDIT : SUPPORT;
   readonly messages = computed(() => this.conversations.all()[this.person] ?? []);
@@ -82,6 +101,8 @@ export class ChatComponent {
   readonly ollama = signal<OllamaStatus | null>(null);
   readonly busy = signal(false);
   readonly error = signal('');
+  /** La pregunta que no llegó a responderse. */
+  readonly failed = signal('');
   draft = '';
 
   constructor() { if (this.engine() === 'OLLAMA') this.check(); }
@@ -108,16 +129,43 @@ export class ChatComponent {
     const previous = this.messages();
     this.conversations.add(this.person, { author: 'persona', text });
     this.draft = '';
+    this.ask(text, previous);
+  }
+
+  /** Repite la última pregunta sin escribirla otra vez en la conversación. */
+  retry() { this.ask(this.failed(), this.messages().slice(0, -1)); }
+
+  stop() {
+    this.running?.unsubscribe();
+    this.error.set('Dejaste de esperar. Si pediste un ticket, la solicitud pudo quedar registrada.');
+  }
+
+  restart() {
+    this.conversations.clear(this.person);
     this.error.set('');
+    this.failed.set('');
+  }
+
+  private ask(text: string, previous: Message[]) {
+    this.error.set('');
+    this.failed.set('');
     this.busy.set(true);
     this.scroll();
-    this.conversations.ask(text, previous).pipe(finalize(() => this.busy.set(false))).subscribe({
+    this.running = this.conversations.ask(text, previous).pipe(finalize(() => this.busy.set(false))).subscribe({
       next: reply => { this.conversations.add(this.person, { author: 'asistente', text: reply.text, reply }); this.scroll(); },
-      error: (e: HttpErrorResponse) => { this.error.set(explain(e)); if (e.status === 401) this.conversations.expired(); },
+      error: (e: HttpErrorResponse) => {
+        this.error.set(explain(e));
+        this.failed.set(text);
+        if (e.status === 401) this.conversations.expired();
+      },
     });
   }
 
+  /** Lleva la vista a la última pregunta, para leer la respuesta desde el principio. */
   private scroll() {
-    afterNextRender(() => this.end().nativeElement.scrollIntoView({ block: 'end' }), { injector: this.injector });
+    afterNextRender(() => {
+      const asked = this.host.nativeElement.querySelectorAll('.bubble.mine');
+      asked[asked.length - 1]?.scrollIntoView({ block: 'start' });
+    }, { injector: this.injector });
   }
 }

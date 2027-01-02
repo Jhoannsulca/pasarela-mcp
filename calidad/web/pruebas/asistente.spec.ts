@@ -61,4 +61,34 @@ test('avisa si el asistente deja de responder', async ({ page }) => {
   await page.getByRole('button', { name: 'Enviar' }).click();
   await expect(page.getByRole('alert')).toHaveText('No hay conexión con la pasarela.');
   await expect(page.getByRole('button', { name: 'Enviar' })).toBeEnabled();
+
+  await page.unroute('**/asistente-api/mensajes');
+  await page.getByRole('button', { name: 'Volver a intentar' }).click();
+  await expect(page.locator('.bubble:not(.mine)')).toContainText('S-0001');
+  await expect(page.locator('.bubble.mine')).toHaveCount(1);
+  await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('el cuadro de datos muestra lo que respondió la pasarela', async ({ page }) => {
+  await entrar(page, 'raul');
+  await preguntar(page, 'Evalúa al socio S-0002');
+  const cuadro = page.getByRole('region', { name: 'Datos de la pasarela' });
+  await expect(cuadro).toContainText('Supera el límite');
+  await expect(cuadro).toContainText('48 %');
+  await expect(cuadro).toContainText('Máximo 45 %');
+  await page.getByRole('button', { name: 'Nueva conversación' }).click();
+  await expect(page.locator('.bubble')).toHaveCount(0);
+  await expect(cuadro).toHaveCount(0);
+});
+
+test('se puede dejar de esperar a la IA real', async ({ page }) => {
+  await page.route('**/asistente-api/ollama', ruta => ruta.fulfill({ json: { model: 'prueba', ready: true, detail: null } }));
+  await page.route('**/asistente-api/mensajes', () => {}); // nunca responde
+  await entrar(page, 'ana');
+  await page.getByLabel('Quién responde').selectOption('OLLAMA');
+  await page.getByLabel('Tu pregunta').fill('Evalúa al socio S-0001');
+  await page.getByRole('button', { name: 'Enviar' }).click();
+  await page.getByRole('button', { name: 'Dejar de esperar' }).click();
+  await expect(page.getByRole('alert')).toContainText('Dejaste de esperar');
+  await expect(page.getByRole('button', { name: 'Enviar' })).toBeEnabled();
 });

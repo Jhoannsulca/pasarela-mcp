@@ -27,7 +27,7 @@ Para analistas de crédito y la jefatura de riesgos, desde **Asistente**.
 
 1. Escribe la pregunta con el código del socio: "Evalúa al socio S-0002".
 2. Para probar una cuota nueva: "¿Y si S-0001 toma una cuota de 500?".
-3. Abre **Qué pasó por detrás** para ver los datos exactos que respondió la pasarela.
+3. Compara el texto con el cuadro de datos de la pasarela. En **Qué pasó por detrás** está la respuesta exacta.
 4. Decide tú. El resultado siempre queda pendiente del analista.
 
 Un analista solo ve socios de su agencia. Si el socio es de otra, la respuesta es la misma que si no existiera.
@@ -53,7 +53,7 @@ Para la supervisión de TI, desde **Aprobaciones**.
 2. Agrega un comentario si ayuda a entender tu decisión.
 3. Elige **Aprobar y crear** o **Rechazar**.
 
-No puedes aprobar lo que tú pediste. Una solicitud vence a las 24 horas. Si queda FALLIDA, el otro sistema no respondió: usa **Reintentar**.
+No puedes aprobar lo que tú pediste. Una solicitud vence a las 24 horas. Si queda Fallida, el otro sistema no respondió: usa **Reintentar**.
 
 ![Pantalla de aprobaciones](img/aprobaciones.png)
 
@@ -61,8 +61,8 @@ No puedes aprobar lo que tú pediste. Una solicitud vence a las 24 horas. Si que
 
 Para auditoría y administración, desde **Auditoría**.
 
-1. Filtra por persona, tipo de evento o código de traza. La traza une todos los eventos de una misma llamada.
-2. Busca DENEGADA para ver los intentos rechazados y su motivo.
+1. Filtra por persona, tipo de evento o código de traza. La traza une todos los eventos de una misma llamada: pulsa su código en la tabla para verlos juntos.
+2. Elige Denegada para ver los intentos rechazados y su motivo.
 3. Pulsa **Verificar cadena**. Si alguien alteró un evento, indica desde cuál.
 
 Auditoría también puede ver Herramientas y Políticas, sin cambiarlas.
@@ -73,13 +73,15 @@ Auditoría también puede ver Herramientas y Políticas, sin cambiarlas.
 
 Para la administración de la pasarela.
 
-1. En **Herramientas**, desmarca Encendida y pulsa **Guardar** para retirar una de inmediato. Ahí también se cambian los límites de uso.
+1. En **Herramientas**, apaga Encendida y pulsa **Guardar** para retirar una de inmediato. Ahí también se cambian los límites de uso. **Guardar** y **Deshacer** aparecen cuando la fila tiene un cambio.
 2. En **Políticas**, define qué rol usa cada herramienta, en qué horario y para qué agencias.
 3. Las reglas de riesgo de la demostración son ilustrativas. En uso real, las aprueba el Consejo de Administración.
 
 Cada cambio queda en la auditoría con el valor anterior y el nuevo.
 
 ![Pantalla de herramientas](img/herramientas.png)
+
+![Pantalla de políticas](img/politicas.png)
 
 ## Problemas frecuentes
 
@@ -99,4 +101,4 @@ Hay un horario por rol y un máximo de consultas por minuto. Espera un momento o
 Comprueba que Docker esté abierto y que los servicios estén encendidos.
 
 **La IA dice algo raro**<br>
-Compárala con Qué pasó por detrás. El dato válido es el de la pasarela.
+Compárala con el cuadro de datos y con Qué pasó por detrás. El dato válido es el de la pasarela.
